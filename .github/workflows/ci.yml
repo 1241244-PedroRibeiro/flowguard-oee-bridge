@@ -1,0 +1,35 @@
+name: Bridge CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bridge
+          POSTGRES_PASSWORD: local-test-password
+          POSTGRES_DB: bridge
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bridge -d bridge"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: docker build -t flowguard-oee-bridge:ci .
+      - run: pnpm test
+      - run: pnpm test:postgres
+        env:
+          BRIDGE_TEST_DATABASE_URL: postgresql://bridge:local-test-password@localhost:5432/bridge
+      - run: pnpm test:bruno
+        env:
+          BRIDGE_TEST_DATABASE_URL: postgresql://bridge:local-test-password@localhost:5432/bridge
