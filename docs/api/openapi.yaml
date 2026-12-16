@@ -1,0 +1,154 @@
+openapi: 3.0.3
+info:
+  title: FlowGuard OEE Bridge
+  version: 1.0.0
+  description: Durable correlation of FlowGuard alerts with OEE-Sentinel shifts.
+paths:
+  /health:
+    get:
+      responses:
+        '200':
+          description: Process is alive
+  /ready:
+    get:
+      responses:
+        '200': { description: Database and migrations are available }
+        '503': { description: Database unavailable }
+  /api/v1/events/flowguard:
+    post:
+      parameters:
+        - in: header
+          name: X-FlowGuard-Signature
+          required: true
+          schema: { type: string, example: 'sha256=hex' }
+        - in: header
+          name: X-FlowGuard-Event-Id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Alert'
+      responses:
+        '202': { description: Event durably accepted }
+        '200': { description: Identical duplicate }
+        '400': { description: Invalid payload or ID }
+        '401': { description: Invalid signature }
+        '409': { description: Event ID reused with different bytes }
+        '413': { description: Payload too large }
+        '415': { description: Unsupported content encoding }
+        '503': { description: Storage unavailable }
+  /metrics:
+    get:
+      security: [{ operationsKey: [] }]
+      responses:
+        '200':
+          description: Prometheus text exposition of event counts and pending age
+          content:
+            text/plain:
+              schema: { type: string }
+        '401': { description: Unauthorized }
+  /api/v1/events:
+    get:
+      security: [{ operationsKey: [] }]
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, maximum: 1000000, default: 0 }
+      responses:
+        '200':
+          description: Events ordered by receipt time and ID
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Event' }
+        '400': { description: Invalid pagination }
+        '401': { description: Unauthorized }
+  /api/v1/events/{id}:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    get:
+      security: [{ operationsKey: [] }]
+      responses:
+        '200':
+          description: Event and correlation snapshot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Event' }
+        '400': { description: Invalid ID }
+        '401': { description: Unauthorized }
+        '404': { description: Event not found }
+  /api/v1/events/{id}/retry:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    post:
+      security: [{ operationsKey: [] }]
+      responses:
+        '202': { description: Event queued for refresh }
+        '400': { description: Invalid ID }
+        '401': { description: Unauthorized }
+        '404': { description: Event not found }
+        '409': { description: Event is currently leased }
+components:
+  parameters:
+    EventId:
+      in: path
+      name: id
+      required: true
+      schema: { type: string, format: uuid }
+  securitySchemes:
+    operationsKey:
+      type: apiKey
+      in: header
+      name: X-Operations-Key
+  schemas:
+    Alert:
+      type: object
+      required: [alertId, sensorId, lineId, readingId, severity, message, triggeredAt]
+      properties:
+        alertId: { type: string, format: uuid }
+        sensorId: { type: string, format: uuid }
+        lineId: { type: string, format: uuid }
+        readingId: { type: string, format: uuid }
+        severity: { type: string, enum: [WARNING, CRITICAL] }
+        message: { type: string, minLength: 1, maxLength: 2048 }
+        triggeredAt: { type: string, format: date-time }
+    Shift:
+      type: object
+      required: [id, machineCode, window, availability, performance, quality, oee]
+      properties:
+        id: { type: string, format: uuid }
+        machineCode: { type: string }
+        window:
+          type: object
+          required: [start, end]
+          properties:
+            start: { type: string, format: date-time }
+            end: { type: string, format: date-time }
+        availability: { type: number, minimum: 0, maximum: 1 }
+        performance: { type: number, minimum: 0, maximum: 1 }
+        quality: { type: number, minimum: 0, maximum: 1 }
+        oee: { type: number, minimum: 0, maximum: 1 }
+    Event:
+      type: object
+      required: [id, alert, status, attempts, correlation, error, receivedAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        alert: { $ref: '#/components/schemas/Alert' }
+        status: { type: string, enum: [PENDING, PROCESSING, RETRY, CORRELATED, BLOCKED] }
+        attempts: { type: integer, minimum: 0 }
+        correlation:
+          type: object
+          nullable: true
+          properties:
+            machineCode: { type: string }
+            shift: { $ref: '#/components/schemas/Shift' }
+        error: { type: string, nullable: true }
+        receivedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
