@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bridge
+      POSTGRES_USER: bridge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a private database password}
+    volumes:
+      - bridge_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bridge -d bridge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: .
+    command: ["node", "dist/adapters/migrate.js"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set the PostgreSQL connection URL}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+  bridge:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3060
+      MAPPINGS_FILE: /app/config/mappings.json
+      DATABASE_URL: ${DATABASE_URL:?Set the PostgreSQL connection URL}
+      OEE_BASE_URL: ${OEE_BASE_URL:?Set the OEE HTTPS origin}
+      OEE_EMAIL: ${OEE_EMAIL:?Set the OEE account email}
+      OEE_PASSWORD: ${OEE_PASSWORD:?Set the OEE account password}
+      FLOWGUARD_WEBHOOK_SECRET: ${FLOWGUARD_WEBHOOK_SECRET:?Set the webhook secret}
+      OPERATIONS_KEY: ${OPERATIONS_KEY:?Set the operations key}
+    ports:
+      - "127.0.0.1:${BRIDGE_HOST_PORT:-3060}:3060"
+    volumes:
+      - ${BRIDGE_MAPPINGS_FILE:-./config/mappings.local.json}:/app/config/mappings.json:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3060/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+volumes:
+  bridge_data:
