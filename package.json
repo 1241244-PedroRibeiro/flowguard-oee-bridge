@@ -1,0 +1,34 @@
+{
+  "name": "flowguard-oee-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Industrial alert correlation bridge",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/main.ts",
+    "test": "tsx --test tests/unit/*.test.ts tests/http/*.test.ts",
+    "test:postgres": "tsx --test tests/postgres/*.test.ts",
+    "migrate": "node --env-file-if-exists=.env dist/adapters/migrate.js",
+    "typecheck": "tsc -p tsconfig.tests.json",
+    "test:bruno": "tsx tests/bruno-runner.ts"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/supertest": "^6.0.0",
+    "supertest": "^7.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}
