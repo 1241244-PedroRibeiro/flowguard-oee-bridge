@@ -1,0 +1,19 @@
+meta {
+  name: List
+  type: http
+  seq: 5
+}
+get {
+  url: {{baseUrl}}/api/v1/events?limit=50&offset=0
+  body: none
+  auth: none
+}
+headers {
+  X-Operations-Key: {{operationsKey}}
+}
+tests {
+  test("List is available", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+  });
+}

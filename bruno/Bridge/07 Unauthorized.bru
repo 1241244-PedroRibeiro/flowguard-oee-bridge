@@ -1,0 +1,15 @@
+meta {
+  name: Unauthorized
+  type: http
+  seq: 7
+}
+get {
+  url: {{baseUrl}}/api/v1/events
+  body: none
+  auth: none
+}
+tests {
+  test("Operations require a key", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

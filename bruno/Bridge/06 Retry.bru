@@ -1,0 +1,18 @@
+meta {
+  name: Retry
+  type: http
+  seq: 6
+}
+post {
+  url: {{baseUrl}}/api/v1/events/55555555-5555-4555-8555-555555555555/retry
+  body: none
+  auth: none
+}
+headers {
+  X-Operations-Key: {{operationsKey}}
+}
+tests {
+  test("Retry is queued or already leased", function() {
+    expect(res.getStatus()).to.be.oneOf([202, 409]);
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Invalid signature
+  type: http
+  seq: 8
+}
+post {
+  url: {{baseUrl}}/api/v1/events/flowguard
+  body: json
+  auth: none
+}
+headers {
+  X-FlowGuard-Event-Id: 55555555-5555-4555-8555-555555555555
+  X-FlowGuard-Signature: sha256=invalid
+}
+body:json {
+  {}
+}
+tests {
+  test("Invalid signature is rejected", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

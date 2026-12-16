@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "FlowGuard OEE Bridge",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

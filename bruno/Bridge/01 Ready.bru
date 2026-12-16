@@ -1,0 +1,15 @@
+meta {
+  name: Ready
+  type: http
+  seq: 1
+}
+get {
+  url: {{baseUrl}}/ready
+  body: none
+  auth: none
+}
+tests {
+  test("Database is ready", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

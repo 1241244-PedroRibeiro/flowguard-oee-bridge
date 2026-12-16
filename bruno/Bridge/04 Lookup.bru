@@ -1,0 +1,19 @@
+meta {
+  name: Lookup
+  type: http
+  seq: 4
+}
+get {
+  url: {{baseUrl}}/api/v1/events/55555555-5555-4555-8555-555555555555
+  body: none
+  auth: none
+}
+headers {
+  X-Operations-Key: {{operationsKey}}
+}
+tests {
+  test("Event is retained", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal("55555555-5555-4555-8555-555555555555");
+  });
+}
