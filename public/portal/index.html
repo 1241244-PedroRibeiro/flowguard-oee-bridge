@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102437">
+  <title>FlowGuard · Centro de Operações</title>
+  <link rel="stylesheet" href="/portal/styles.css">
+  <script src="/portal/charts.js" defer></script>
+  <script src="/portal/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 32 32"><path d="M3 22 10 8l6 12 5-9 8 11M4 27h24"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="machine" viewBox="0 0 24 24"><path d="M3 20V9l6 3V7l6 4V4h5v16zM7 16h2m4 0h2m3 0h1"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2zM12 9v5m0 3v1"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-5 4 2 6-8"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 7-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0)"/></symbol>
+  </svg>
+  <main id="login-screen" class="login-screen">
+    <section class="login-card">
+      <div class="brand dark"><svg><use href="#mark"/></svg><span>FlowGuard <small>Factory Operations</small></span></div>
+      <p class="eyebrow">Centro de operações</p>
+      <h1>Entrar no portal</h1>
+      <p class="muted">Acede à monitorização, aos alertas e aos indicadores de produção com a tua conta OEE-Sentinel.</p>
+      <p id="demo-label" class="notice" hidden>Modo de demonstração · dados simulados</p>
+      <form id="login-form">
+        <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+        <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Entrar no portal</button>
+        <p id="login-error" class="error" role="alert" hidden></p>
+      </form>
+    </section>
+  </main>
+  <div id="app" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand"><svg><use href="#mark"/></svg><span>FlowGuard <small>Factory Operations</small></span></div>
+      <p class="nav-label">Monitorização</p>
+      <nav aria-label="Navegação principal">
+        <button data-view="overview" class="nav active"><svg><use href="#grid"/></svg>Visão geral</button>
+        <button data-view="flow" class="nav"><svg><use href="#mark"/></svg>FlowGuard</button>
+        <button data-view="machines" class="nav"><svg><use href="#machine"/></svg>Máquinas</button>
+        <button data-view="alerts" class="nav"><svg><use href="#alert"/></svg>Alertas</button>
+        <button data-view="shifts" class="nav"><svg><use href="#chart"/></svg>OEE e turnos</button>
+        <button data-view="correlations" class="nav"><svg><use href="#link"/></svg>Correlações</button>
+      </nav>
+      <div class="sidebar-footer"><span class="dot"></span> Operações<button id="logout" class="secondary">Terminar sessão</button></div>
+    </aside>
+    <main class="workspace">
+      <header class="topbar"><div><p class="eyebrow">Controlo fabril</p><h1 id="page-title">Visão geral</h1></div><div class="top-actions"><span id="updated" class="muted" aria-live="polite"></span><button id="refresh" class="secondary">Atualizar</button></div></header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="content" aria-live="polite"></section>
+    </main>
+  </div>
+</body>
+</html>
