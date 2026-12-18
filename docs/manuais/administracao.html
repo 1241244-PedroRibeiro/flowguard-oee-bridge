@@ -1,0 +1,230 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Instalação e manutenção · FlowGuard e OEE-Sentinel</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#183248;font:17px/1.6 'Segoe UI',sans-serif}main{max-width:1080px;padding:4vw;margin-left:300px}nav{background:#102437;color:#ecffff;position:fixed;inset:0 auto 0 0;width:300px;overflow:auto;padding:28px 20px}nav b{color:#61dfc3;letter-spacing:2px;font-size:12px}nav a{display:block;color:inherit;text-decoration:none;padding:6px;border-radius:6px;font-size:15px;font-weight:600}nav a:hover,nav a:focus{background:#275365}nav ul{padding:0;list-style:none}nav ul ul{padding-left:12px;margin:3px 0 16px}nav ul ul a{color:#c3d7e2;font-weight:400;font-size:14px}article{background:white;border:1px solid #d5e0e6;border-radius:16px;padding:clamp(18px,4vw,48px);margin:25px 0}header{color:#007067;font-weight:700}h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(28px,4vw,42px);margin:0 0 20px}h2{font-size:24px;color:#006961;margin-top:38px}li{margin:6px 0}blockquote{margin:20px 0;padding:4px 20px;background:#e6f7f3;border-left:5px solid #00867e}table{width:100%;font-size:15px;border-collapse:collapse;line-height:1.5}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #d5e0e6}th{background:#193d55;color:white}tr:nth-child(even){background:#f3f8fa}td:first-child{font-weight:600}pre{background:#132d41;color:white;padding:18px;border-radius:10px;white-space:pre-wrap;font-size:14px}main{overflow-wrap:anywhere}pre{word-break:break-all}a{color:#006961}
+@media(max-width:900px){nav{position:static;width:auto;max-height:36vh}main{margin:0;padding:14px}table{display:block;overflow:auto}td{min-width:135px}}
+@media print{nav,header{display:none}main,article{margin:0;padding:0;border:0;max-width:none}body,table{font-size:10pt;background:white}article+article{break-before:page}tr,blockquote,pre{break-inside:avoid}h1,h2{break-after:avoid}th,pre{color:black;background:#eee}@page{margin:17mm}}
+</style><body><nav id="indice"><b>FLOWGUARD / OEE-SENTINEL</b><p>Instalação e manutenção</p><ul><li><a href="#instalação-e-responsabilidades">Instalação e responsabilidades</a><ul><li><a href="#escolher-o-ambiente">Escolher o ambiente</a></li><li><a href="#arranque-local-de-raiz">Arranque local de raiz</a></li><li><a href="#preparação-por-empresa">Preparação por empresa</a></li><li><a href="#ordem-de-instalação-em-produção">Ordem de instalação em produção</a></li></ul></li><li><a href="#engenharia-de-manutenção">Engenharia de manutenção</a><ul><li><a href="#configuração-da-projeção">Configuração da projeção</a></li><li><a href="#validar-antes-de-usar-em-decisões">Validar antes de usar em decisões</a></li></ul></li><li><a href="#suporte-e-continuidade">Suporte e continuidade</a><ul><li><a href="#diagnosticar-por-sintoma">Diagnosticar por sintoma</a></li><li><a href="#monitorização-e-recuperação-de-eventos">Monitorização e recuperação de eventos</a></li><li><a href="#cópia-restauro-e-reversão">Cópia, restauro e reversão</a></li></ul></li></ul></nav><main><header>Instalação e manutenção · 18 dez 2026</header><article><h1 id="instalação-e-responsabilidades">Instalação e responsabilidades</h1>
+<p><strong>Para administração de sistemas, engenharia e suporte</strong> · Edição de 18 de dezembro de 2026</p>
+<p>A instalação produtiva é independente por empresa. Cada cliente conserva os seus serviços, três bases, mapeamentos, segredos, volumes e política de retenção. O operador precisa do endereço do Bridge e de uma conta pessoal. A equipa técnica gere os serviços em segundo plano.</p>
+<h2 id="escolher-o-ambiente">Escolher o ambiente</h2>
+<table>
+<thead>
+<tr>
+<th>Ambiente</th>
+<th>Acesso</th>
+<th>O que demonstra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pré-visualização</td>
+<td>http://localhost:3070/portal/</td>
+<td>Interface com dados em memória. PRESSA-B2 tem perfil de vida útil simulado. Ações de escrita desativadas.</td>
+</tr>
+<tr>
+<td>Ensaio integrado</td>
+<td>http://localhost:3060/portal/</td>
+<td>Três aplicações locais e bases persistentes, com dados sintéticos</td>
+</tr>
+<tr>
+<td>Cliente</td>
+<td>Origem HTTPS da empresa seguida de /portal/</td>
+<td>Dados da instalação após configuração e aceitação documentada</td>
+</tr>
+</tbody>
+</table>
+<p>No ensaio integrado, a primeira leitura é de MAQ-01. Um histórico de um ponto não permite estimar vida restante. O perfil de demonstração de PRESSA-B2 pertence exclusivamente à pré-visualização.</p>
+<h2 id="arranque-local-de-raiz">Arranque local de raiz</h2>
+<ol type="1">
+<li>Instale Node.js 24 e Docker Desktop com containers Linux. Coloque flow-guard-engine, oee-sentinel e flowguard-oee-bridge lado a lado. Verifique a porta 3060 e o acesso aos registos das imagens.</li>
+<li>Na pasta do Bridge, faça duplo clique em <strong>Abrir-Portal-Fabrica.cmd</strong>. A primeira execução constrói as imagens. O lançador tenta abrir Docker Desktop no caminho convencional do Windows. Se estiver instalado noutro local, inicie-o antes.</li>
+<li>O processo gera a configuração privada em .local-factory, executa migrações e aguarda as APIs. A rede partilhada pelos três serviços permite comunicação por loopback. Apenas a porta 3060 é publicada no PC. As bases permanecem internas.</li>
+<li>O ensaio importa um turno de oito horas para MAQ-01 se a janela ainda não existir. Só envia uma leitura de vibração de exemplo se a linha ainda não tiver alertas. Procura depois uma correlação da linha com MAQ-01 nos 100 eventos mais recentes e testa o acesso ao portal e ao FlowGuard.</li>
+<li>O navegador abre quando as verificações passam. O ficheiro privado Acessos-Locais.txt contém os acessos do ensaio. Apesar do nome da conta, o bootstrap local do OEE atribui privilégios de administrador. Não distribua estes acessos a clientes.</li>
+<li>Feche a janela depois do arranque. Para uma abertura a frio, utilize <strong>Parar-Portal-Fabrica.cmd</strong> e volte ao passo 2. Os volumes persistem. Para repetir o primeiro arranque, use uma cópia totalmente isolada com outro projeto Compose, volumes e portas próprios. Nunca limpe os volumes da instalação para testar.</li>
+</ol>
+<p><strong>Limite do ensaio.</strong> Um evento antigo pode satisfazer o verificador. Para provar uma entrega nova, compare o ID de um novo evento na origem e no destino. A pré-visualização isolada requer pnpm 11.25.0, instalação das dependências, pnpm build e pnpm portal:preview. Os acessos fictícios constam do guia técnico do portal.</p>
+<h2 id="preparação-por-empresa">Preparação por empresa</h2>
+<table>
+<thead>
+<tr>
+<th>Perfil provisório</th>
+<th>Destino</th>
+<th>Porta interna do anfitrião</th>
+<th>Controlo específico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empresa-01</td>
+<td>PC 1</td>
+<td>3061</td>
+<td>Arranque após reinício e energia</td>
+</tr>
+<tr>
+<td>empresa-02</td>
+<td>PC 2</td>
+<td>3062</td>
+<td>Acesso da rede fabril e recuperação</td>
+</tr>
+<tr>
+<td>empresa-03</td>
+<td>Cloud 1</td>
+<td>3063</td>
+<td>Rede privada, entrada HTTPS e volumes persistentes</td>
+</tr>
+<tr>
+<td>empresa-04</td>
+<td>Cloud 2</td>
+<td>3064</td>
+<td>Isolamento, cópia externa e regras do fornecedor</td>
+</tr>
+<tr>
+<td>empresa-05</td>
+<td>VM ou servidor</td>
+<td>3065</td>
+<td>Proxy interno, certificados e restauro da VM</td>
+</tr>
+</tbody>
+</table>
+<p>As portas destinam-se ao proxy. Em cada PC, valide reinício completo, início do motor Docker e disponibilidade sem intervenção do operador. A política de reinício dos containers depende do motor em execução. A configuração cloud pressupõe um anfitrião Compose. Adapte a serviços geridos antes de instalar. Os cinco perfis são modelos, sem evidência de cinco instalações operacionais.</p>
+<h2 id="ordem-de-instalação-em-produção">Ordem de instalação em produção</h2>
+<p><strong>1. Infraestrutura.</strong> Reserve DNS, certificados, armazenamento e cópias. Sincronize os relógios. Defina quem pode aceder ao portal, API técnica e webhook. Use HTTPS com cadeia de confiança válida também dentro dos containers. Em rede privada, distribua a CA da empresa. O exemplo Caddy pressupõe ligação direta e acesso às portas 80 e 443.</p>
+<p><strong>2. FlowGuard.</strong> No backend, configure PostgreSQL 16, DATABASE_URL ou DB_*, NODE_ENV=production, JWT_SECRET exclusivo e CORS_ALLOWED_ORIGINS. Execute npm run migrate e, só na primeira instalação, npm run bootstrap:admin com BOOTSTRAP_ADMIN_EMAIL e BOOTSTRAP_ADMIN_PASSWORD temporários. Remova-os. Inicie o serviço com npm start e confirme /api/v1/health. O Compose de desenvolvimento inclui contas de ensaio. Em produção utilize migrações sem dados de exemplo.</p>
+<p><strong>3. OEE-Sentinel.</strong> No repositório OEE configure POSTGRES_PASSWORD, OEE_CONNECTION_STRING, OEE_SIGNING_KEY, QUESTPDF_LICENSE e REVERSE_PROXY_IP. Use OEE_MIGRATE=true e credenciais BOOTSTRAP_EMAIL e BOOTSTRAP_PASSWORD no primeiro arranque. Execute o Compose de produção desse projeto com nome exclusivo. Valide /api/v1/health e /login, retire o bootstrap e desative a migração automática. Preserve as chaves de proteção de dados.</p>
+<p><strong>4. Cadastro.</strong> No FlowGuard registe setor, linha, sensor, unidade, limites e janela de amostras. No OEE registe máquina ativa, ciclo ideal, duração planeada, motivos de paragem e utilizadores. Para cada par, documente setor, UUID da linha, código OEE, número de série e responsável. Confirme fisicamente a correspondência e a unidade antes de ativar o webhook.</p>
+<p><strong>5. Bridge.</strong> Na raiz do projeto execute os comandos seguintes. Edite o perfil privado entre a geração e a verificação. O gerador preserva diretórios existentes.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>node scripts<span class="op">/</span>prepare-deployments<span class="op">.</span><span class="fu">cjs</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Preencher os perfis privados e os respetivos mappings.json</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>node scripts<span class="op">/</span>prepare-deployments<span class="op">.</span><span class="fu">cjs</span> <span class="op">--</span>check</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Configuração</th>
+<th>Como preencher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POSTGRES_PASSWORD e DATABASE_URL</td>
+<td>Mesmo segredo. Codificar caracteres especiais na URL. O nome interno da base no Compose é postgres.</td>
+</tr>
+<tr>
+<td>OEE_BASE_URL, OEE_EMAIL, OEE_PASSWORD</td>
+<td>Origem HTTPS e conta dedicada com leitura de todos os turnos mapeados</td>
+</tr>
+<tr>
+<td>FLOWGUARD_BASE_URL, FLOWGUARD_EMAIL, FLOWGUARD_PASSWORD</td>
+<td>Origem HTTPS e conta técnica para consultas. Limitar permissões e rotas na origem.</td>
+</tr>
+<tr>
+<td>PORTAL_ORIGIN</td>
+<td>Origem exata do navegador, incluindo porta se aplicável, sem /portal/. Se omitida, o portal fica desativado.</td>
+</tr>
+<tr>
+<td>BRIDGE_MAPPINGS_FILE, BRIDGE_HOST_PORT</td>
+<td>Caminho do ficheiro privado no anfitrião e porta de loopback</td>
+</tr>
+<tr>
+<td>FLOWGUARD_WEBHOOK_SECRET, OPERATIONS_KEY</td>
+<td>Dois segredos independentes com pelo menos 32 caracteres aleatórios. Reservar a chave de operações ao suporte.</td>
+</tr>
+<tr>
+<td>BRIDGE_DOMAIN, OPS_ALLOWED_CIDRS, FLOWGUARD_ALLOWED_CIDRS</td>
+<td>Domínio e redes autorizadas para o exemplo TLS. Confirmar o endereço que o proxy recebe.</td>
+</tr>
+<tr>
+<td>RUL_PROFILES_JSON</td>
+<td>Perfis opcionais por sensor. Configuração manual, validada separadamente</td>
+</tr>
+</tbody>
+</table>
+<p>O ficheiro mappings.json é um objeto JSON com UUID da linha como chave e código OEE como valor. Use 2 a 32 caracteres maiúsculos, dígitos ou hífen. Recrie o serviço após mudar a configuração. O verificador de perfis não valida a rede, as contas, o portal, a calibração nem os certificados. Variáveis exportadas no terminal podem sobrepor-se ao ficheiro.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">--</span>env-file deployments<span class="op">/</span>private<span class="op">/</span>empresa-01<span class="op">/.</span><span class="fu">env</span><span class="op">.</span><span class="fu">production</span> <span class="op">-</span>p empresa-01 <span class="op">-</span>f compose<span class="op">.</span><span class="fu">production</span><span class="op">.</span><span class="fu">yml</span> config <span class="op">--</span>quiet</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">--</span>env-file deployments<span class="op">/</span>private<span class="op">/</span>empresa-01<span class="op">/.</span><span class="fu">env</span><span class="op">.</span><span class="fu">production</span> <span class="op">-</span>p empresa-01 <span class="op">-</span>f compose<span class="op">.</span><span class="fu">production</span><span class="op">.</span><span class="fu">yml</span> up <span class="op">-</span>d <span class="op">--</span>build</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">--</span>env-file deployments<span class="op">/</span>private<span class="op">/</span>empresa-01<span class="op">/.</span><span class="fu">env</span><span class="op">.</span><span class="fu">production</span> <span class="op">-</span>p empresa-01 <span class="op">-</span>f compose<span class="op">.</span><span class="fu">production</span><span class="op">.</span><span class="fu">yml</span> <span class="fu">ps</span> <span class="op">-</span>a</span></code></pre></div>
+<p>Substitua empresa-01 em todos os argumentos. Se usar Caddy, acrescente -f compose.tls.yml depois do primeiro ficheiro em cada comando. A instalação de produção do Bridge pressupõe as outras duas aplicações já instaladas. Confirme migrate com saída 0, /ready com HTTP 200 e abertura do portal. Configure no FlowGuard WEBHOOK_URL com a origem HTTPS seguida de /api/v1/events/flowguard e WEBHOOK_SECRET igual ao segredo do recetor.</p>
+</article><article><h1 id="engenharia-de-manutenção">Engenharia de manutenção</h1>
+<h2 id="configuração-da-projeção">Configuração da projeção</h2>
+<p>Para cada componente, registe o UUID do sensor, unidade, condições de carga, curva de degradação esperada, data da última intervenção, responsável e evidência que suporta o limite. O exemplo é fictício e ilustra o formato do valor de RUL_PROFILES_JSON.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;UUID-DO-SENSOR&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;component&quot;</span><span class="fu">:</span> <span class="st">&quot;Rolamento de ensaio&quot;</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm/s&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">10</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;since&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-01-01T00:00:00Z&quot;</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;minHours&quot;</span><span class="fu">:</span> <span class="dv">24</span><span class="fu">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;maxGapHours&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;horizonHours&quot;</span><span class="fu">:</span> <span class="dv">48</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Em ficheiro de ambiente guarde o JSON numa linha entre aspas simples. Substitua a chave pelo ID exato. Um perfil malformado pode impedir o arranque. Após manutenção ou troca de sensor, atualize since em UTC e reavalie a validade do modelo.</p>
+<p>O Bridge seleciona as últimas 100 leituras brutas, ordena-as por instante e exclui as anteriores a since. Exige 20 amostras distintas, duração mínima minHours, intervalos e idade até maxGapHours e unidade coincidente. Uma amostra por minuto cobre no máximo 99 minutos nesta consulta. Nesse caso um mínimo de 24 horas é inalcançável. Reveja a estratégia de recolha antes de reduzir a exigência.</p>
+<p>A regressão linear usa tempo decorrido. Exige crescimento, R² global de pelo menos 0,8 e R² da metade recente de pelo menos 0,6. O declive recente deve estar entre 50% e 150% do global. Uma ultrapassagem anterior seguida de descida impede a projeção. O horizonte é o menor entre a duração observada e horizonHours. São critérios heurísticos do código.</p>
+<h2 id="validar-antes-de-usar-em-decisões">Validar antes de usar em decisões</h2>
+<ol type="1">
+<li>Separe ciclos completos de degradação por equipamento. Reserve ciclos independentes para teste. Exclua períodos após substituição e registe mudanças de carga.</li>
+<li>Em cada instante de teste use apenas dados disponíveis até esse momento. Compare a projeção com o tempo até à ultrapassagem efetivamente observada. Registe à parte séries sem ultrapassagem observada.</li>
+<li>Calcule erro absoluto mediano, proporção de previsões excessivamente otimistas, cobertura e casos sem estimativa. Defina critérios aceitáveis com manutenção antes do ensaio.</li>
+<li>Compare com inspeções e ordens de trabalho. Documente versão, perfil, período e aprovação. Suspenda o perfil se mudar o regime ou se o erro ultrapassar o limite aprovado.</li>
+</ol>
+</article><article><h1 id="suporte-e-continuidade">Suporte e continuidade</h1>
+<h2 id="diagnosticar-por-sintoma">Diagnosticar por sintoma</h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Verificação e resposta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Navegador sem ligação</td>
+<td>Confirmar endereço e ambiente. Verificar Docker, porta, proxy, DNS e certificado. No ensaio local verificar a etapa do lançador.</td>
+</tr>
+<tr>
+<td>API responde mas portal devolve 404</td>
+<td>Conferir PORTAL_ORIGIN e rede permitida pelo proxy. Confirmar que a imagem inclui public/portal.</td>
+</tr>
+<tr>
+<td>Entrada falha</td>
+<td>Testar saúde do OEE, conta ativa e origem do navegador. Um 401 pode também refletir falha do OEE. Perante 429 aguardar a janela de limitação.</td>
+</tr>
+<tr>
+<td>Visão geral sem FlowGuard</td>
+<td>Verificar origem, TLS e conta técnica. Testar leitura de linhas e alertas. Conferir mapeamentos e âmbito OEE.</td>
+</tr>
+<tr>
+<td>Alerta presente mas sem evento</td>
+<td>Conferir URL, segredo, resposta do webhook e fila de saída do FlowGuard. Comparar ID do evento, diferente do ID do alerta.</td>
+</tr>
+<tr>
+<td>Evento bloqueado</td>
+<td>Consultar motivo técnico, corrigir mapeamento, permissões ou sobreposição de turnos antes de repetir.</td>
+</tr>
+<tr>
+<td>Indicador difere do OEE</td>
+<td>Comparar IDs de turno, UTC e data de correção. A associação guarda uma cópia que pode precisar de reprocessamento.</td>
+</tr>
+<tr>
+<td>Sem previsão</td>
+<td>Verificar perfil, ID, unidade, frequência, duração, datas, atividade e estabilidade da tendência.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="monitorização-e-recuperação-de-eventos">Monitorização e recuperação de eventos</h2>
+<p>Consulte /health para o processo e /ready para a ligação à tabela de migrações. Verifique ambas as origens em /api/v1/health. Monitorize /metrics do Bridge com X-Operations-Key. Acompanhe bridge_events por estado, bridge_oldest_pending_seconds, falhas de prontidão e a fila de saída FlowGuard. Defina limites de atraso segundo o horário real de importação dos turnos. Teste o encaminhamento para o responsável de prevenção.</p>
+<p>A API técnica exige X-Operations-Key. Use um cliente autorizado com segredo injetado. GET /api/v1/events?limit=100&amp;offset=0 lista a primeira página. Incremente offset por página. GET /api/v1/events/{id} apresenta a ocorrência e o motivo. Guarde evidência antes de POST /api/v1/events/{id}/retry. Esta operação limpa a correlação anterior e repõe o contador. HTTP 202 indica enfileiramento. HTTP 409 indica processamento ativo. Aguarde e volte a consultar. O reprocessamento no Bridge só se aplica a eventos já recebidos.</p>
+<h2 id="cópia-restauro-e-reversão">Cópia, restauro e reversão</h2>
+<ol type="1">
+<li>Acorde perda máxima de dados e tempo máximo de recuperação por empresa. Identifique responsáveis, localização das cópias, retenção e autorização de acesso. Registe versões de imagens, esquema e configuração.</li>
+<li>Preserve as três bases, volumes de chaves OEE, ficheiros de origem necessários, perfis, mapeamentos e segredos por canais protegidos. Utilize cópias PostgreSQL consistentes. Registe a hora UTC e o último ID entregue em cada sistema.</li>
+<li>Execute o ensaio numa rede isolada sem saída para clientes. Exemplo para uma base por vez, com ligações predefinidas pelo administrador e uma base de destino nova e vazia. Nunca aponte o restauro à base ativa.</li>
+</ol>
+<pre class="text"><code>pg_dump --format=custom --file=bridge.dump --dbname=service=bridge_origem
+pg_restore --list bridge.dump
+pg_restore --exit-on-error --no-owner --dbname=service=bridge_ensaio bridge.dump</code></pre>
+<ol start="4" type="1">
+<li>Verifique contagens por estado, IDs, turnos e integridade dos mapeamentos. Confirme login e acesso restrito. Reconcilie entregas em trânsito com a fila de saída antes de permitir reenvios. Cronometre o restauro e registe perdas.</li>
+<li>Em regressão, suspenda novas entregas de forma coordenada, preserve a fila e compare a compatibilidade da versão anterior com o esquema atual. Volte à imagem anterior apenas se compatível. Caso contrário, restaure para ambiente separado, reconcilie o intervalo e obtenha aprovação antes da comutação. Não apague volumes para reverter.</li>
+</ol>
+</article><a href="#indice">Voltar ao índice</a></main></body></html>
