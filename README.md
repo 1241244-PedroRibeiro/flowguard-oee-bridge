@@ -2,6 +2,20 @@
 
 A durable integration service connecting FlowGuard anomaly alerts to OEE-Sentinel shift analytics. Each company runs its own Bridge and database.
 
+## Manuais em português
+
+Abra os ficheiros HTML no navegador. Funcionam sem servidor e permitem imprimir. Para atualizar, edite o Markdown correspondente e execute `python docs/manuais/gerar.py` com Pandoc e Graphviz instalados.
+
+- [Operação e passagem de turno](docs/manuais/operacao.md) · [HTML para clientes](docs/manuais/operacao.html)
+- [Instalação, calibração e recuperação](docs/manuais/administracao.md) · [HTML técnico](docs/manuais/administracao.html)
+- [Decisões, integração e aceitação](docs/manuais/engenharia.md) · [HTML de engenharia](docs/manuais/engenharia.html)
+
+## Abrir o centro de operações no Windows
+
+Fazer duplo clique em `Abrir-Portal-Fabrica.cmd`. O lançador inicia os três serviços e as bases locais, prepara dados de exemplo e abre o portal quando as APIs estiverem disponíveis. Requer Docker Desktop, Node.js e os projetos `flow-guard-engine` e `oee-sentinel` ao lado deste diretório. A janela apresenta os dados de acesso locais. A primeira execução pode demorar enquanto as imagens são construídas.
+
+Esta instalação destina-se a desenvolvimento local. As bases são preservadas entre arranques. Consultar [arranque e paragem](docs/operations/arranque-local.md).
+
 ## Architecture
 
 ```mermaid
@@ -12,6 +26,10 @@ flowchart LR
   W -->|Read shifts| O[OEE-Sentinel]
   W -->|Snapshot| D
   P[Operations API] --> D
+  U[Factory operator] --> A[Bridge portal]
+  A -->|Authorized telemetry and alert actions| F
+  A -->|Login and scoped shifts| O
+  A --> D
 ```
 
 The Bridge preserves source alerts and matches their timestamps to active shifts using explicit line-to-machine mappings. Correlation does not establish causality or create downtime.
@@ -28,6 +46,8 @@ pnpm start
 ```
 
 Check `/health` and `/ready`. Configure FlowGuard's webhook URL to `/api/v1/events/flowguard` and its signing secret to match `FLOWGUARD_WEBHOOK_SECRET`.
+
+The optional [factory operations portal](docs/operations/portal.md) is available at `/portal/` when `PORTAL_ORIGIN` is configured. Run `pnpm build` and `pnpm portal:preview` for a local simulated demonstration.
 
 ## Verification
 
@@ -47,3 +67,7 @@ The [Bruno collection](bruno/Bridge/) exercises the HTTP contract. Use a disposa
 - [Production operations](docs/operations/production.md)
 
 The original FlowGuard and OEE-Sentinel knowledge bases are preserved in `docs/ai-context/references/`.
+
+## Integração entre repositórios
+
+[Índice de documentação dos três projetos](docs/sync/README.md) · [FlowGuard](docs/sync/flow-guard-engine.md) · [OEE-Sentinel](docs/sync/oee-sentinel.md)

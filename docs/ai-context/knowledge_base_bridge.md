@@ -29,3 +29,7 @@ The authenticated /metrics endpoint exposes bounded status counts and pending ag
 ## 7. Verification and operations
 
 Unit tests cover signatures, validation, correlation and retry rules. HTTP tests cover authentication and idempotency behavior. PostgreSQL tests exercise persistence and leases. Bruno workflows cover the public contract. See ../operations/production.md for deployment and recovery.
+
+## 8. Portal and source integration
+
+See [cross-repository documentation](../sync/README.md). OEE-Sentinel authenticates users and limits machine visibility. FlowGuard supplies telemetry and enforces personal alert actions. A separate technical key authorizes event recovery. Component estimates require a site-specific profile and valid sensor history. Historical source material is preserved in references. Current integration decisions and acceptance procedures are in the engineering manual.
