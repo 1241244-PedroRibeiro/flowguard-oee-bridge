@@ -17,14 +17,26 @@ The Bridge correlates FlowGuard anomaly alerts with the active OEE-Sentinel shif
 | BR-07 | Use durable worker leases and conditional updates to prevent stale workers from overwriting newer results. Support process restarts and multiple workers. |
 | BR-08 | Provide automated unit, HTTP and PostgreSQL integration tests, Bruno workflows, deployment configuration and operational guidance. |
 
+## Factory portal
+
+BR-09: Provide a responsive browser portal in Portuguese for machine status, alerts, OEE shifts and correlations. Authenticate users against OEE-Sentinel and restrict results to machines returned by its authorized machine API. FlowGuard data is fetched server-side using a dedicated read account and filtered by the configured line mapping. Show unavailable sources explicitly. Do not expose service credentials or control equipment. Sessions expire and state-changing session requests require the configured portal origin.
+
+BR-10: Provide a single Windows entry point for the local factory stack. Start FlowGuard, OEE-Sentinel, Bridge and their isolated databases together, retain data across restarts, wait for the real source APIs before opening the portal, and report actionable failures. Local seed credentials and mappings are development-only.
+
 ## Boundaries
 
-The Bridge does not control machinery, calculate OEE, create production logs or authenticate users of either source application. Correlation is temporal evidence and does not establish causality. A shift may later be superseded; retry a correlation to refresh the snapshot. Source systems retain ownership of their data.
+The Bridge does not control machinery, calculate OEE, create production logs or issue identity tokens for either source application. It delegates authentication to the source APIs and creates its own portal session. Correlation is temporal evidence and does not establish causality. A shift may later be superseded; retry a correlation to refresh the snapshot. Source systems retain ownership of their data.
 
 ## Acceptance scenarios
 
 - A valid signed alert is stored once and linked to its matching shift.
 - A duplicate is safe even if the first response was lost.
 - An alert arriving before shift ingestion waits and is retried.
-- An unknown line, inaccessible upstream or ambiguous shift remains visible to operators.
+- Technical support can inspect unknown lines, inaccessible sources and ambiguous shifts via the operations API. Unmapped lines are excluded from the scoped portal.
 - An expired lease can be reclaimed after a crash. A stale completion is ignored.
+
+## Telemetry and maintenance
+
+BR-11: Show scoped sensor readings, moving averages, current limits, alert history and shift charts. Allow explicit acknowledgement and resolution with personal FlowGuard authentication and source role enforcement. No equipment commands.
+
+BR-12: Estimate remaining time to an engineering-defined end-of-life criterion per mapped sensor. Require an explicit component, unit, increasing degradation limit, observation start, minimum span, maximum gap and horizon. Never substitute alarm thresholds. Suppress stale, sparse, inconsistent or unstable estimates. Display evidence and limitations in Portuguese.
