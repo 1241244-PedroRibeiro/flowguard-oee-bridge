@@ -4,6 +4,97 @@ info:
   version: 1.0.0
   description: Durable correlation of FlowGuard alerts with OEE-Sentinel shifts.
 paths:
+  /portal/api/lines/{line}/sensors:
+    get:
+      security: [{portalSession: []}]
+      description: Session required. Returns mapped sensors and up to 100 readings for the selected sensor.
+      parameters:
+        - { name: line, in: path, required: true, schema: { type: string } }
+        - { name: sensor, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 'Sensors, selected sensor ID, readings and remainingLife with status and optional hours, component, limit, unit, sample count and observed trend. Hours are returned only for estimated status.' }
+        '401': { description: Session expired }
+        '503': { description: Source unavailable }
+        '404': { description: Outside machine scope }
+  /portal/api/alerts/{id}:
+    post:
+      security: [{portalSession: []}]
+      description: Session and matching Origin required. Personal FlowGuard email and password authorize acknowledge with diagnosticNote or resolve.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, action]
+              properties:
+                email: { type: string }
+                password: { type: string, format: password }
+                action: { type: string, enum: [acknowledge, resolve] }
+                diagnosticNote: { type: string }
+      responses:
+        '204': { description: Updated by FlowGuard }
+        '400': { description: Invalid action or diagnostic note }
+        '401': { description: Session expired }
+        '404': { description: Alert unavailable or outside machine scope }
+        '409': { description: Alert state conflict }
+        '422': { description: Source validation failed }
+        '429': { description: Rate limit }
+        '503': { description: Source or authentication unavailable }
+        '403': { description: Forbidden }
+  /portal/api/info:
+    get:
+      description: Returns demo and local environment flags without credentials.
+      responses:
+        '200': { description: Environment flags }
+  /portal/api/session:
+    post:
+      description: Sign in with an OEE account. Requires the configured portal Origin. Sets an HttpOnly session cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string, format: password }
+      responses:
+        '204': { description: Signed in }
+        '401': { description: Invalid credentials }
+        '403': { description: Origin rejected }
+        '429': { description: Too many attempts }
+    delete:
+      security: [{portalSession: []}]
+      description: End the portal session. Requires the configured portal Origin.
+      responses:
+        '204': { description: Signed out }
+        '403': { description: Origin rejected }
+  /portal/api/overview:
+    get:
+      security: [{portalSession: []}]
+      description: Portal session required. Returns authorized machines, mapped FlowGuard data and recent correlations.
+      responses:
+        '200': { description: Portal overview }
+        '401': { description: Session expired }
+        '503': { description: OEE or storage unavailable }
+  /portal/api/machines/{code}:
+    get:
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      security: [{portalSession: []}]
+      description: Portal session required. Returns authorized machine shifts for the last seven days and next day.
+      responses:
+        '200': { description: Machine shifts }
+        '401': { description: Session expired }
+        '404': { description: Machine unavailable to user }
+        '503': { description: OEE unavailable }
   /health:
     get:
       responses:
@@ -103,6 +194,7 @@ components:
       required: true
       schema: { type: string, format: uuid }
   securitySchemes:
+    portalSession: { type: apiKey, in: cookie, name: portal_session }
     operationsKey:
       type: apiKey
       in: header
