@@ -1,0 +1,948 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Arquitetura e aceitação · FlowGuard e OEE-Sentinel</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#183248;font:17px/1.6 'Segoe UI',sans-serif}main{max-width:1080px;padding:4vw;margin-left:300px}nav{background:#102437;color:#ecffff;position:fixed;inset:0 auto 0 0;width:300px;overflow:auto;padding:28px 20px}nav b{color:#61dfc3;letter-spacing:2px;font-size:12px}nav a{display:block;color:inherit;text-decoration:none;padding:6px;border-radius:6px;font-size:15px;font-weight:600}nav a:hover,nav a:focus{background:#275365}nav ul{padding:0;list-style:none}nav ul ul{padding-left:12px;margin:3px 0 16px}nav ul ul a{color:#c3d7e2;font-weight:400;font-size:14px}article{background:white;border:1px solid #d5e0e6;border-radius:16px;padding:clamp(18px,4vw,48px);margin:25px 0}header{color:#007067;font-weight:700}h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(28px,4vw,42px);margin:0 0 20px}h2{font-size:24px;color:#006961;margin-top:38px}li{margin:6px 0}blockquote{margin:20px 0;padding:4px 20px;background:#e6f7f3;border-left:5px solid #00867e}table{width:100%;font-size:15px;border-collapse:collapse;line-height:1.5}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #d5e0e6}th{background:#193d55;color:white}tr:nth-child(even){background:#f3f8fa}td:first-child{font-weight:600}pre{background:#132d41;color:white;padding:18px;border-radius:10px;white-space:pre-wrap;font-size:14px}main{overflow-wrap:anywhere}pre{word-break:break-all}a{color:#006961}
+@media(max-width:900px){nav{position:static;width:auto;max-height:36vh}main{margin:0;padding:14px}table{display:block;overflow:auto}td{min-width:135px}}
+@media print{nav,header{display:none}main,article{margin:0;padding:0;border:0;max-width:none}body,table{font-size:10pt;background:white}article+article{break-before:page}tr,blockquote,pre{break-inside:avoid}h1,h2{break-after:avoid}th,pre{color:black;background:#eee}@page{margin:17mm}}
+</style><body><nav id="indice"><b>FLOWGUARD / OEE-SENTINEL</b><p>Arquitetura e aceitação</p><ul><li><a href="#arquitetura-e-decisões">Arquitetura e decisões</a><ul><li><a href="#mapa-de-funcionalidades-e-responsabilidades">Mapa de funcionalidades e responsabilidades</a></li><li><a href="#fluxos-ilustrados">Fluxos ilustrados</a></li><li><a href="#percurso-de-uma-ocorrência">Percurso de uma ocorrência</a></li><li><a href="#contrato-de-entrega">Contrato de entrega</a></li><li><a href="#registo-das-decisões-implementadas">Registo das decisões implementadas</a></li><li><a href="#sessões-e-fronteiras-de-acesso">Sessões e fronteiras de acesso</a></li></ul></li><li><a href="#plano-de-aceitação">Plano de aceitação</a><ul><li><a href="#ensaios-repetíveis">Ensaios repetíveis</a></li><li><a href="#ferramentas-de-verificação">Ferramentas de verificação</a></li><li><a href="#ficha-de-aprovação-por-instalação">Ficha de aprovação por instalação</a></li></ul></li></ul></nav><main><header>Arquitetura e aceitação · 18 dez 2026</header><article><h1 id="arquitetura-e-decisões">Arquitetura e decisões</h1>
+<p><strong>Para engenharia, auditoria e aceitação</strong> · Edição de 18 de dezembro de 2026</p>
+<h2 id="mapa-de-funcionalidades-e-responsabilidades">Mapa de funcionalidades e responsabilidades</h2>
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Fonte e função</th>
+<th>Limite</th>
+<th>Requisito e prova</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visão geral e Máquinas</td>
+<td>OEE delimita o acesso. FlowGuard informa o estado das linhas.</td>
+<td>Sem mapeamento, a linha fica fora da consulta.</td>
+<td>BR-03, BR-09 · A02</td>
+</tr>
+<tr>
+<td>FlowGuard</td>
+<td>Sensores, leitura bruta, média, mediana e limites atuais</td>
+<td>Até 100 amostras por sensor</td>
+<td>BR-11 · A08</td>
+</tr>
+<tr>
+<td>Vida útil</td>
+<td>Projeção calculada pelo Bridge</td>
+<td>Critério por componente e regime comparável</td>
+<td>BR-12 · A09</td>
+</tr>
+<tr>
+<td>Alertas</td>
+<td>FlowGuard valida o reconhecimento e a resolução</td>
+<td>Identidade pessoal e perfil autorizado</td>
+<td>BR-11 · A07</td>
+</tr>
+<tr>
+<td>OEE e turnos</td>
+<td>OEE calcula e guarda os indicadores</td>
+<td>Importação de produção na origem</td>
+<td>BR-04, BR-09 · A03, A08</td>
+</tr>
+<tr>
+<td>Correlações</td>
+<td>Bridge guarda o alerta e a cópia do turno</td>
+<td>Reprocessamento reservado ao suporte</td>
+<td>BR-01 a BR-07 · A03 a A06</td>
+</tr>
+<tr>
+<td>Infraestrutura</td>
+<td>Instalação, proteção, monitorização e recuperação</td>
+<td>Evidência independente por empresa</td>
+<td>BR-08, BR-10 · A01, A10 a A12</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fluxos-ilustrados">Fluxos ilustrados</h2>
+<p>Os esquemas seguintes mostram o desenho implementado e os controlos previstos. A aprovação de cada instalação depende das provas no fim deste manual.</p>
+<figure style="margin:32px 0;break-inside:avoid"><h3>01 · Instalação de uma empresa</h3><svg style="width:100%;height:auto;max-height:490px" role="img" aria-label="01 · Instalação de uma empresa" width="373pt" height="337pt"
+ viewBox="0.00 0.00 373.00 337.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d0-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 333)">
+<title>G</title>
+<!-- Operador -->
+<g id="d0-node1" class="node">
+<title>Operador</title>
+<path fill="#e7f6f3" stroke="#218178" d="M224.66,-329C224.66,-329 169.38,-329 169.38,-329 163.38,-329 157.38,-323 157.38,-317 157.38,-317 157.38,-305 157.38,-305 157.38,-299 163.38,-293 169.38,-293 169.38,-293 224.66,-293 224.66,-293 230.66,-293 236.66,-299 236.66,-305 236.66,-305 236.66,-317 236.66,-317 236.66,-323 230.66,-329 224.66,-329"/>
+<text xml:space="preserve" text-anchor="middle" x="197.02" y="-306.15" font-family="Arial" font-size="13.00" fill="#153849">Operador</text>
+</g>
+<!-- Entrada HTTPS -->
+<g id="d0-node2" class="node">
+<title>Entrada HTTPS</title>
+<path fill="#e7f6f3" stroke="#218178" d="M297.16,-249.5C297.16,-249.5 202.88,-249.5 202.88,-249.5 196.88,-249.5 190.88,-243.5 190.88,-237.5 190.88,-237.5 190.88,-225.5 190.88,-225.5 190.88,-219.5 196.88,-213.5 202.88,-213.5 202.88,-213.5 297.16,-213.5 297.16,-213.5 303.16,-213.5 309.16,-219.5 309.16,-225.5 309.16,-225.5 309.16,-237.5 309.16,-237.5 309.16,-243.5 303.16,-249.5 297.16,-249.5"/>
+<text xml:space="preserve" text-anchor="middle" x="250.02" y="-226.65" font-family="Arial" font-size="13.00" fill="#153849">Entrada HTTPS</text>
+</g>
+<!-- Operador&#45;&gt;Entrada HTTPS -->
+<g id="d0-edge1" class="edge">
+<title>Operador&#45;&gt;Entrada HTTPS</title>
+<path fill="none" stroke="#486879" d="M193.13,-292.55C192.06,-283.62 192.28,-272.89 197.02,-264.5 198.93,-261.11 201.37,-258.04 204.13,-255.26"/>
+<polygon fill="#486879" stroke="#486879" points="205.4,-257.41 209.08,-250.97 202.19,-253.71 205.4,-257.41"/>
+<text xml:space="preserve" text-anchor="middle" x="237.52" y="-267.55" font-family="Arial" font-size="11.00" fill="#284e65">Sessão do portal</text>
+</g>
+<!-- Bridge -->
+<g id="d0-node4" class="node">
+<title>Bridge</title>
+<path fill="#e7f6f3" stroke="#218178" d="M209.04,-182.5C209.04,-182.5 171,-182.5 171,-182.5 165,-182.5 159,-176.5 159,-170.5 159,-170.5 159,-158.5 159,-158.5 159,-152.5 165,-146.5 171,-146.5 171,-146.5 209.04,-146.5 209.04,-146.5 215.04,-146.5 221.04,-152.5 221.04,-158.5 221.04,-158.5 221.04,-170.5 221.04,-170.5 221.04,-176.5 215.04,-182.5 209.04,-182.5"/>
+<text xml:space="preserve" text-anchor="middle" x="190.02" y="-159.65" font-family="Arial" font-size="13.00" fill="#153849">Bridge</text>
+</g>
+<!-- Entrada HTTPS&#45;&gt;Bridge -->
+<g id="d0-edge3" class="edge">
+<title>Entrada HTTPS&#45;&gt;Bridge</title>
+<path fill="none" stroke="#486879" d="M233.94,-213.08C227.08,-205.65 218.97,-196.87 211.6,-188.88"/>
+<polygon fill="#486879" stroke="#486879" points="213.72,-187.56 207.17,-184.08 210.12,-190.88 213.72,-187.56"/>
+</g>
+<!-- Suporte -->
+<g id="d0-node3" class="node">
+<title>Suporte</title>
+<path fill="#e7f6f3" stroke="#218178" d="M326.16,-329C326.16,-329 279.88,-329 279.88,-329 273.88,-329 267.88,-323 267.88,-317 267.88,-317 267.88,-305 267.88,-305 267.88,-299 273.88,-293 279.88,-293 279.88,-293 326.16,-293 326.16,-293 332.16,-293 338.16,-299 338.16,-305 338.16,-305 338.16,-317 338.16,-317 338.16,-323 332.16,-329 326.16,-329"/>
+<text xml:space="preserve" text-anchor="middle" x="303.02" y="-306.15" font-family="Arial" font-size="13.00" fill="#153849">Suporte</text>
+</g>
+<!-- Suporte&#45;&gt;Entrada HTTPS -->
+<g id="d0-edge2" class="edge">
+<title>Suporte&#45;&gt;Entrada HTTPS</title>
+<path fill="none" stroke="#486879" d="M295.1,-292.55C290.82,-283.83 285.17,-273.28 279.02,-264.5 277.04,-261.67 274.83,-258.82 272.54,-256.05"/>
+<polygon fill="#486879" stroke="#486879" points="274.53,-254.61 268.1,-250.92 270.83,-257.82 274.53,-254.61"/>
+<text xml:space="preserve" text-anchor="middle" x="321.38" y="-267.55" font-family="Arial" font-size="11.00" fill="#284e65">Chave técnica</text>
+</g>
+<!-- FlowGuard -->
+<g id="d0-node5" class="node">
+<title>FlowGuard</title>
+<path fill="#e7f6f3" stroke="#218178" d="M329.16,-103C329.16,-103 264.88,-103 264.88,-103 258.88,-103 252.88,-97 252.88,-91 252.88,-91 252.88,-79 252.88,-79 252.88,-73 258.88,-67 264.88,-67 264.88,-67 329.16,-67 329.16,-67 335.16,-67 341.16,-73 341.16,-79 341.16,-79 341.16,-91 341.16,-91 341.16,-97 335.16,-103 329.16,-103"/>
+<text xml:space="preserve" text-anchor="middle" x="297.02" y="-80.15" font-family="Arial" font-size="13.00" fill="#153849">FlowGuard</text>
+</g>
+<!-- Bridge&#45;&gt;FlowGuard -->
+<g id="d0-edge4" class="edge">
+<title>Bridge&#45;&gt;FlowGuard</title>
+<path fill="none" stroke="#486879" d="M193.06,-146.43C195.55,-136.94 199.99,-125.57 207.77,-118 213.7,-112.23 228.74,-106.06 244.82,-100.69"/>
+<polygon fill="#486879" stroke="#486879" points="245.41,-103.07 251.32,-98.58 243.91,-98.41 245.41,-103.07"/>
+<text xml:space="preserve" text-anchor="middle" x="250.89" y="-121.05" font-family="Arial" font-size="11.00" fill="#284e65">Sensores e ações</text>
+</g>
+<!-- OEE&#45;Sentinel -->
+<g id="d0-node6" class="node">
+<title>OEE&#45;Sentinel</title>
+<path fill="#e7f6f3" stroke="#218178" d="M92.04,-103C92.04,-103 12,-103 12,-103 6,-103 0,-97 0,-91 0,-91 0,-79 0,-79 0,-73 6,-67 12,-67 12,-67 92.04,-67 92.04,-67 98.04,-67 104.04,-73 104.04,-79 104.04,-79 104.04,-91 104.04,-91 104.04,-97 98.04,-103 92.04,-103"/>
+<text xml:space="preserve" text-anchor="middle" x="52.02" y="-80.15" font-family="Arial" font-size="13.00" fill="#153849">OEE&#45;Sentinel</text>
+</g>
+<!-- Bridge&#45;&gt;OEE&#45;Sentinel -->
+<g id="d0-edge6" class="edge">
+<title>Bridge&#45;&gt;OEE&#45;Sentinel</title>
+<path fill="none" stroke="#486879" d="M158.87,-159.91C136.01,-156 105.17,-147.94 82.77,-131.5 75.24,-125.97 68.97,-118.01 64.09,-110.28"/>
+<polygon fill="#486879" stroke="#486879" points="66.44,-109.44 60.78,-104.64 62.21,-111.92 66.44,-109.44"/>
+<text xml:space="preserve" text-anchor="middle" x="128.89" y="-121.05" font-family="Arial" font-size="11.00" fill="#284e65">Identidade e turnos</text>
+</g>
+<!-- Base Bridge -->
+<g id="d0-node7" class="node">
+<title>Base Bridge</title>
+<path fill="#e7f6f3" stroke="#218178" d="M208.29,-103C208.29,-103 135.75,-103 135.75,-103 129.75,-103 123.75,-97 123.75,-91 123.75,-91 123.75,-79 123.75,-79 123.75,-73 129.75,-67 135.75,-67 135.75,-67 208.29,-67 208.29,-67 214.29,-67 220.29,-73 220.29,-79 220.29,-79 220.29,-91 220.29,-91 220.29,-97 214.29,-103 208.29,-103"/>
+<text xml:space="preserve" text-anchor="middle" x="172.02" y="-80.15" font-family="Arial" font-size="13.00" fill="#153849">Base Bridge</text>
+</g>
+<!-- Bridge&#45;&gt;Base Bridge -->
+<g id="d0-edge7" class="edge">
+<title>Bridge&#45;&gt;Base Bridge</title>
+<path fill="none" stroke="#486879" d="M186.03,-146.3C183.66,-136.14 180.63,-123.07 177.99,-111.71"/>
+<polygon fill="#486879" stroke="#486879" points="180.38,-111.16 176.41,-104.89 175.61,-112.27 180.38,-111.16"/>
+</g>
+<!-- FlowGuard&#45;&gt;Entrada HTTPS -->
+<g id="d0-edge5" class="edge">
+<title>FlowGuard&#45;&gt;Entrada HTTPS</title>
+<path fill="none" stroke="#486879" d="M297.8,-103.07C297.81,-111.7 297.23,-122.27 295.02,-131.5 288.61,-158.24 274.92,-186.61 264.32,-206.09"/>
+<polygon fill="#486879" stroke="#486879" points="262.28,-204.72 261.02,-212.03 266.56,-207.1 262.28,-204.72"/>
+<text xml:space="preserve" text-anchor="middle" x="327.63" y="-160.8" font-family="Arial" font-size="11.00" fill="#284e65">Alerta assinado</text>
+</g>
+<!-- Base FlowGuard -->
+<g id="d0-node8" class="node">
+<title>Base FlowGuard</title>
+<path fill="#e7f6f3" stroke="#218178" d="M346.41,-36C346.41,-36 247.62,-36 247.62,-36 241.62,-36 235.62,-30 235.62,-24 235.62,-24 235.62,-12 235.62,-12 235.62,-6 241.62,0 247.62,0 247.62,0 346.41,0 346.41,0 352.41,0 358.41,-6 358.41,-12 358.41,-12 358.41,-24 358.41,-24 358.41,-30 352.41,-36 346.41,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="297.02" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Base FlowGuard</text>
+</g>
+<!-- FlowGuard&#45;&gt;Base FlowGuard -->
+<g id="d0-edge8" class="edge">
+<title>FlowGuard&#45;&gt;Base FlowGuard</title>
+<path fill="none" stroke="#486879" d="M297.02,-66.58C297.02,-59.88 297.02,-52.08 297.02,-44.75"/>
+<polygon fill="#486879" stroke="#486879" points="299.47,-44.98 297.02,-37.98 294.57,-44.98 299.47,-44.98"/>
+</g>
+<!-- Base OEE -->
+<g id="d0-node9" class="node">
+<title>Base OEE</title>
+<path fill="#e7f6f3" stroke="#218178" d="M82.66,-36C82.66,-36 21.37,-36 21.37,-36 15.37,-36 9.37,-30 9.37,-24 9.37,-24 9.37,-12 9.37,-12 9.37,-6 15.37,0 21.37,0 21.37,0 82.66,0 82.66,0 88.66,0 94.66,-6 94.66,-12 94.66,-12 94.66,-24 94.66,-24 94.66,-30 88.66,-36 82.66,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="52.02" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Base OEE</text>
+</g>
+<!-- OEE&#45;Sentinel&#45;&gt;Base OEE -->
+<g id="d0-edge9" class="edge">
+<title>OEE&#45;Sentinel&#45;&gt;Base OEE</title>
+<path fill="none" stroke="#486879" d="M52.02,-66.58C52.02,-59.88 52.02,-52.08 52.02,-44.75"/>
+<polygon fill="#486879" stroke="#486879" points="54.47,-44.98 52.02,-37.98 49.57,-44.98 54.47,-44.98"/>
+</g>
+</g>
+</svg>
+<figcaption>Replicar este conjunto separadamente em cada um dos cinco destinos. A chave técnica fica reservada à equipa de suporte e monitorização.</figcaption></figure><figure style="margin:32px 0;break-inside:avoid"><h3>02 · Da leitura à entrega</h3><svg style="width:100%;height:auto;max-height:490px" role="img" aria-label="02 · Da leitura à entrega" width="547pt" height="417pt"
+ viewBox="0.00 0.00 547.00 417.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 412.5)">
+<title>G</title>
+<!-- Leitura validada -->
+<g id="d1-node1" class="node">
+<title>Leitura validada</title>
+<path fill="#e7f6f3" stroke="#218178" d="M150.29,-408.5C150.29,-408.5 56,-408.5 56,-408.5 50,-408.5 44,-402.5 44,-396.5 44,-396.5 44,-384.5 44,-384.5 44,-378.5 50,-372.5 56,-372.5 56,-372.5 150.29,-372.5 150.29,-372.5 156.29,-372.5 162.29,-378.5 162.29,-384.5 162.29,-384.5 162.29,-396.5 162.29,-396.5 162.29,-402.5 156.29,-408.5 150.29,-408.5"/>
+<text xml:space="preserve" text-anchor="middle" x="103.14" y="-385.65" font-family="Arial" font-size="13.00" fill="#153849">Leitura validada</text>
+</g>
+<!-- Média móvel -->
+<g id="d1-node2" class="node">
+<title>Média móvel</title>
+<path fill="#e7f6f3" stroke="#218178" d="M140.16,-341.5C140.16,-341.5 66.12,-341.5 66.12,-341.5 60.12,-341.5 54.12,-335.5 54.12,-329.5 54.12,-329.5 54.12,-317.5 54.12,-317.5 54.12,-311.5 60.12,-305.5 66.12,-305.5 66.12,-305.5 140.16,-305.5 140.16,-305.5 146.16,-305.5 152.16,-311.5 152.16,-317.5 152.16,-317.5 152.16,-329.5 152.16,-329.5 152.16,-335.5 146.16,-341.5 140.16,-341.5"/>
+<text xml:space="preserve" text-anchor="middle" x="103.14" y="-318.65" font-family="Arial" font-size="13.00" fill="#153849">Média móvel</text>
+</g>
+<!-- Leitura validada&#45;&gt;Média móvel -->
+<g id="d1-edge1" class="edge">
+<title>Leitura validada&#45;&gt;Média móvel</title>
+<path fill="none" stroke="#486879" d="M103.14,-372.08C103.14,-365.38 103.14,-357.58 103.14,-350.25"/>
+<polygon fill="#486879" stroke="#486879" points="105.6,-350.48 103.15,-343.48 100.7,-350.48 105.6,-350.48"/>
+</g>
+<!-- Guardar leitura -->
+<g id="d1-node3" class="node">
+<title>Guardar leitura</title>
+<path fill="#e7f6f3" stroke="#218178" d="M100.29,-262C100.29,-262 12,-262 12,-262 6,-262 0,-256 0,-250 0,-250 0,-238 0,-238 0,-232 6,-226 12,-226 12,-226 100.29,-226 100.29,-226 106.29,-226 112.29,-232 112.29,-238 112.29,-238 112.29,-250 112.29,-250 112.29,-256 106.29,-262 100.29,-262"/>
+<text xml:space="preserve" text-anchor="middle" x="56.14" y="-239.15" font-family="Arial" font-size="13.00" fill="#153849">Guardar leitura</text>
+</g>
+<!-- Média móvel&#45;&gt;Guardar leitura -->
+<g id="d1-edge2" class="edge">
+<title>Média móvel&#45;&gt;Guardar leitura</title>
+<path fill="none" stroke="#486879" d="M92.71,-305.3C86.31,-294.74 78,-281.04 70.93,-269.38"/>
+<polygon fill="#486879" stroke="#486879" points="73.22,-268.43 67.49,-263.71 69.03,-270.97 73.22,-268.43"/>
+<text xml:space="preserve" text-anchor="middle" x="116.96" y="-280.05" font-family="Arial" font-size="11.00" fill="#284e65">Sem anomalia</text>
+</g>
+<!-- Leitura, alerta e fila de saída -->
+<g id="d1-node4" class="node">
+<title>Leitura, alerta e fila de saída</title>
+<path fill="#e7f6f3" stroke="#218178" d="M313.79,-262C313.79,-262 144.5,-262 144.5,-262 138.5,-262 132.5,-256 132.5,-250 132.5,-250 132.5,-238 132.5,-238 132.5,-232 138.5,-226 144.5,-226 144.5,-226 313.79,-226 313.79,-226 319.79,-226 325.79,-232 325.79,-238 325.79,-238 325.79,-250 325.79,-250 325.79,-256 319.79,-262 313.79,-262"/>
+<text xml:space="preserve" text-anchor="middle" x="229.14" y="-239.15" font-family="Arial" font-size="13.00" fill="#153849">Leitura, alerta e fila de saída</text>
+</g>
+<!-- Média móvel&#45;&gt;Leitura, alerta e fila de saída -->
+<g id="d1-edge3" class="edge">
+<title>Média móvel&#45;&gt;Leitura, alerta e fila de saída</title>
+<path fill="none" stroke="#486879" d="M132.07,-305.14C139.9,-300.41 148.36,-295.28 156.14,-290.5 168.7,-282.8 182.42,-274.27 194.54,-266.71"/>
+<polygon fill="#486879" stroke="#486879" points="195.55,-268.97 200.19,-263.18 192.95,-264.81 195.55,-268.97"/>
+<text xml:space="preserve" text-anchor="middle" x="211.13" y="-280.05" font-family="Arial" font-size="11.00" fill="#284e65">Limiar atingido</text>
+</g>
+<!-- Validar assinatura e conteúdo -->
+<g id="d1-node5" class="node">
+<title>Validar assinatura e conteúdo</title>
+<path fill="#e7f6f3" stroke="#218178" d="M317.16,-195C317.16,-195 141.12,-195 141.12,-195 135.12,-195 129.12,-189 129.12,-183 129.12,-183 129.12,-171 129.12,-171 129.12,-165 135.12,-159 141.12,-159 141.12,-159 317.16,-159 317.16,-159 323.16,-159 329.16,-165 329.16,-171 329.16,-171 329.16,-183 329.16,-183 329.16,-189 323.16,-195 317.16,-195"/>
+<text xml:space="preserve" text-anchor="middle" x="229.14" y="-172.15" font-family="Arial" font-size="13.00" fill="#153849">Validar assinatura e conteúdo</text>
+</g>
+<!-- Leitura, alerta e fila de saída&#45;&gt;Validar assinatura e conteúdo -->
+<g id="d1-edge4" class="edge">
+<title>Leitura, alerta e fila de saída&#45;&gt;Validar assinatura e conteúdo</title>
+<path fill="none" stroke="#486879" d="M229.14,-225.58C229.14,-218.88 229.14,-211.08 229.14,-203.75"/>
+<polygon fill="#486879" stroke="#486879" points="231.6,-203.98 229.15,-196.98 226.7,-203.98 231.6,-203.98"/>
+</g>
+<!-- Rejeitar entrada -->
+<g id="d1-node6" class="node">
+<title>Rejeitar entrada</title>
+<path fill="#e7f6f3" stroke="#218178" d="M245.66,-115.5C245.66,-115.5 150.62,-115.5 150.62,-115.5 144.62,-115.5 138.62,-109.5 138.62,-103.5 138.62,-103.5 138.62,-91.5 138.62,-91.5 138.62,-85.5 144.62,-79.5 150.62,-79.5 150.62,-79.5 245.66,-79.5 245.66,-79.5 251.66,-79.5 257.66,-85.5 257.66,-91.5 257.66,-91.5 257.66,-103.5 257.66,-103.5 257.66,-109.5 251.66,-115.5 245.66,-115.5"/>
+<text xml:space="preserve" text-anchor="middle" x="198.14" y="-92.65" font-family="Arial" font-size="13.00" fill="#153849">Rejeitar entrada</text>
+</g>
+<!-- Validar assinatura e conteúdo&#45;&gt;Rejeitar entrada -->
+<g id="d1-edge5" class="edge">
+<title>Validar assinatura e conteúdo&#45;&gt;Rejeitar entrada</title>
+<path fill="none" stroke="#486879" d="M222.27,-158.8C218.12,-148.44 212.77,-135.06 208.16,-123.54"/>
+<polygon fill="#486879" stroke="#486879" points="210.55,-122.91 205.67,-117.32 206,-124.73 210.55,-122.91"/>
+<text xml:space="preserve" text-anchor="middle" x="233.88" y="-133.55" font-family="Arial" font-size="11.00" fill="#284e65">Inválido</text>
+</g>
+<!-- Comparar ID e resumo -->
+<g id="d1-node7" class="node">
+<title>Comparar ID e resumo</title>
+<path fill="#e7f6f3" stroke="#218178" d="M424.54,-115.5C424.54,-115.5 289.75,-115.5 289.75,-115.5 283.75,-115.5 277.75,-109.5 277.75,-103.5 277.75,-103.5 277.75,-91.5 277.75,-91.5 277.75,-85.5 283.75,-79.5 289.75,-79.5 289.75,-79.5 424.54,-79.5 424.54,-79.5 430.54,-79.5 436.54,-85.5 436.54,-91.5 436.54,-91.5 436.54,-103.5 436.54,-103.5 436.54,-109.5 430.54,-115.5 424.54,-115.5"/>
+<text xml:space="preserve" text-anchor="middle" x="357.14" y="-92.65" font-family="Arial" font-size="13.00" fill="#153849">Comparar ID e resumo</text>
+</g>
+<!-- Validar assinatura e conteúdo&#45;&gt;Comparar ID e resumo -->
+<g id="d1-edge6" class="edge">
+<title>Validar assinatura e conteúdo&#45;&gt;Comparar ID e resumo</title>
+<path fill="none" stroke="#486879" d="M257.87,-158.61C276.65,-147.24 301.31,-132.31 321.36,-120.17"/>
+<polygon fill="#486879" stroke="#486879" points="322.5,-122.34 327.22,-116.62 319.96,-118.15 322.5,-122.34"/>
+<text xml:space="preserve" text-anchor="middle" x="315.81" y="-133.55" font-family="Arial" font-size="11.00" fill="#284e65">Válido</text>
+</g>
+<!-- 202 · Guardado -->
+<g id="d1-node8" class="node">
+<title>202 · Guardado</title>
+<path fill="#e7f6f3" stroke="#218178" d="M266.54,-36C266.54,-36 173.75,-36 173.75,-36 167.75,-36 161.75,-30 161.75,-24 161.75,-24 161.75,-12 161.75,-12 161.75,-6 167.75,0 173.75,0 173.75,0 266.54,0 266.54,0 272.54,0 278.54,-6 278.54,-12 278.54,-12 278.54,-24 278.54,-24 278.54,-30 272.54,-36 266.54,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="220.14" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">202 · Guardado</text>
+</g>
+<!-- Comparar ID e resumo&#45;&gt;202 · Guardado -->
+<g id="d1-edge7" class="edge">
+<title>Comparar ID e resumo&#45;&gt;202 · Guardado</title>
+<path fill="none" stroke="#486879" d="M326.4,-79.11C306.22,-67.69 279.67,-52.68 258.17,-40.51"/>
+<polygon fill="#486879" stroke="#486879" points="259.4,-38.39 252.11,-37.08 256.99,-42.66 259.4,-38.39"/>
+<text xml:space="preserve" text-anchor="middle" x="309.6" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Novo</text>
+</g>
+<!-- 200 · Duplicado -->
+<g id="d1-node9" class="node">
+<title>200 · Duplicado</title>
+<path fill="#e7f6f3" stroke="#218178" d="M403.91,-36C403.91,-36 310.38,-36 310.38,-36 304.38,-36 298.38,-30 298.38,-24 298.38,-24 298.38,-12 298.38,-12 298.38,-6 304.38,0 310.38,0 310.38,0 403.91,0 403.91,0 409.91,0 415.91,-6 415.91,-12 415.91,-12 415.91,-24 415.91,-24 415.91,-30 409.91,-36 403.91,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="357.14" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">200 · Duplicado</text>
+</g>
+<!-- Comparar ID e resumo&#45;&gt;200 · Duplicado -->
+<g id="d1-edge8" class="edge">
+<title>Comparar ID e resumo&#45;&gt;200 · Duplicado</title>
+<path fill="none" stroke="#486879" d="M357.14,-79.3C357.14,-69.14 357.14,-56.07 357.14,-44.71"/>
+<polygon fill="#486879" stroke="#486879" points="359.6,-44.93 357.15,-37.93 354.7,-44.93 359.6,-44.93"/>
+<text xml:space="preserve" text-anchor="middle" x="375.89" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Idêntico</text>
+</g>
+<!-- 409 · Conflito -->
+<g id="d1-node10" class="node">
+<title>409 · Conflito</title>
+<path fill="#e7f6f3" stroke="#218178" d="M526.79,-36C526.79,-36 447.5,-36 447.5,-36 441.5,-36 435.5,-30 435.5,-24 435.5,-24 435.5,-12 435.5,-12 435.5,-6 441.5,0 447.5,0 447.5,0 526.79,0 526.79,0 532.79,0 538.79,-6 538.79,-12 538.79,-12 538.79,-24 538.79,-24 538.79,-30 532.79,-36 526.79,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="487.14" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">409 · Conflito</text>
+</g>
+<!-- Comparar ID e resumo&#45;&gt;409 · Conflito -->
+<g id="d1-edge9" class="edge">
+<title>Comparar ID e resumo&#45;&gt;409 · Conflito</title>
+<path fill="none" stroke="#486879" d="M386.32,-79.11C405.39,-67.74 430.44,-52.81 450.8,-40.67"/>
+<polygon fill="#486879" stroke="#486879" points="452.01,-42.8 456.77,-37.11 449.5,-38.59 452.01,-42.8"/>
+<text xml:space="preserve" text-anchor="middle" x="468.55" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Bytes diferentes</text>
+</g>
+</g>
+</svg>
+<figcaption>O FlowGuard persiste a leitura e, quando aplicável, o alerta e a mensagem de saída na mesma transação. O HTTP 202 confirma apenas a receção durável.</figcaption></figure><figure style="margin:32px 0;break-inside:avoid"><h3>03 · Ciclo do evento no Bridge</h3><svg style="width:100%;height:auto;max-height:490px" role="img" aria-label="03 · Ciclo do evento no Bridge" width="527pt" height="203pt"
+ viewBox="0.00 0.00 527.00 203.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 199)">
+<title>G</title>
+<!-- Pendente -->
+<g id="d2-node1" class="node">
+<title>Pendente</title>
+<path fill="#e7f6f3" stroke="#218178" d="M381.66,-195C381.66,-195 324.88,-195 324.88,-195 318.88,-195 312.88,-189 312.88,-183 312.88,-183 312.88,-171 312.88,-171 312.88,-165 318.88,-159 324.88,-159 324.88,-159 381.66,-159 381.66,-159 387.66,-159 393.66,-165 393.66,-171 393.66,-171 393.66,-183 393.66,-183 393.66,-189 387.66,-195 381.66,-195"/>
+<text xml:space="preserve" text-anchor="middle" x="353.27" y="-172.15" font-family="Arial" font-size="13.00" fill="#153849">Pendente</text>
+</g>
+<!-- Em processamento -->
+<g id="d2-node2" class="node">
+<title>Em processamento</title>
+<path fill="#e7f6f3" stroke="#218178" d="M297.16,-115.5C297.16,-115.5 183.38,-115.5 183.38,-115.5 177.38,-115.5 171.38,-109.5 171.38,-103.5 171.38,-103.5 171.38,-91.5 171.38,-91.5 171.38,-85.5 177.38,-79.5 183.38,-79.5 183.38,-79.5 297.16,-79.5 297.16,-79.5 303.16,-79.5 309.16,-85.5 309.16,-91.5 309.16,-91.5 309.16,-103.5 309.16,-103.5 309.16,-109.5 303.16,-115.5 297.16,-115.5"/>
+<text xml:space="preserve" text-anchor="middle" x="240.27" y="-92.65" font-family="Arial" font-size="13.00" fill="#153849">Em processamento</text>
+</g>
+<!-- Pendente&#45;&gt;Em processamento -->
+<g id="d2-edge1" class="edge">
+<title>Pendente&#45;&gt;Em processamento</title>
+<path fill="none" stroke="#486879" d="M327.91,-158.61C311.48,-147.34 289.94,-132.57 272.33,-120.49"/>
+<polygon fill="#486879" stroke="#486879" points="273.95,-118.63 266.79,-116.69 271.18,-122.67 273.95,-118.63"/>
+<text xml:space="preserve" text-anchor="middle" x="342.91" y="-133.55" font-family="Arial" font-size="11.00" fill="#284e65">Reserva de 60 s</text>
+</g>
+<!-- Correlacionado -->
+<g id="d2-node3" class="node">
+<title>Correlacionado</title>
+<path fill="#e7f6f3" stroke="#218178" d="M102.54,-36C102.54,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 102.54,0 102.54,0 108.54,0 114.54,-6 114.54,-12 114.54,-12 114.54,-24 114.54,-24 114.54,-30 108.54,-36 102.54,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="57.27" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Correlacionado</text>
+</g>
+<!-- Em processamento&#45;&gt;Correlacionado -->
+<g id="d2-edge2" class="edge">
+<title>Em processamento&#45;&gt;Correlacionado</title>
+<path fill="none" stroke="#486879" d="M170.95,-90.24C131.78,-85.38 87.77,-77.27 73.02,-64.5 67.08,-59.36 63.38,-51.86 61.07,-44.42"/>
+<polygon fill="#486879" stroke="#486879" points="63.53,-44.16 59.45,-37.97 58.78,-45.35 63.53,-44.16"/>
+<text xml:space="preserve" text-anchor="middle" x="101.14" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Turno único</text>
+</g>
+<!-- Nova tentativa -->
+<g id="d2-node4" class="node">
+<title>Nova tentativa</title>
+<path fill="#e7f6f3" stroke="#218178" d="M261.91,-36C261.91,-36 176.62,-36 176.62,-36 170.62,-36 164.62,-30 164.62,-24 164.62,-24 164.62,-12 164.62,-12 164.62,-6 170.62,0 176.62,0 176.62,0 261.91,0 261.91,0 267.91,0 273.91,-6 273.91,-12 273.91,-12 273.91,-24 273.91,-24 273.91,-30 267.91,-36 261.91,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="219.27" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Nova tentativa</text>
+</g>
+<!-- Em processamento&#45;&gt;Nova tentativa -->
+<g id="d2-edge3" class="edge">
+<title>Em processamento&#45;&gt;Nova tentativa</title>
+<path fill="none" stroke="#486879" d="M171.07,-87.79C158.15,-82.94 146.17,-75.59 138.02,-64.5 128.09,-50.99 139.54,-40.96 156.67,-33.81"/>
+<polygon fill="#486879" stroke="#486879" points="157.22,-36.22 162.9,-31.45 155.48,-31.64 157.22,-36.22"/>
+<text xml:space="preserve" text-anchor="middle" x="176.64" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Falha transitória</text>
+</g>
+<!-- Bloqueado -->
+<g id="d2-node5" class="node">
+<title>Bloqueado</title>
+<path fill="#e7f6f3" stroke="#218178" d="M378.04,-36C378.04,-36 314.5,-36 314.5,-36 308.5,-36 302.5,-30 302.5,-24 302.5,-24 302.5,-12 302.5,-12 302.5,-6 308.5,0 314.5,0 314.5,0 378.04,0 378.04,0 384.04,0 390.04,-6 390.04,-12 390.04,-12 390.04,-24 390.04,-24 390.04,-30 384.04,-36 378.04,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="346.27" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Bloqueado</text>
+</g>
+<!-- Em processamento&#45;&gt;Bloqueado -->
+<g id="d2-edge5" class="edge">
+<title>Em processamento&#45;&gt;Bloqueado</title>
+<path fill="none" stroke="#486879" d="M274.25,-79.17C282.03,-74.72 290.12,-69.71 297.27,-64.5 306.39,-57.85 315.65,-49.69 323.63,-42.12"/>
+<polygon fill="#486879" stroke="#486879" points="325.04,-44.17 328.37,-37.54 321.63,-40.65 325.04,-44.17"/>
+<text xml:space="preserve" text-anchor="middle" x="375.23" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Erro permanente ou limite</text>
+</g>
+<!-- Nova tentativa&#45;&gt;Em processamento -->
+<g id="d2-edge4" class="edge">
+<title>Nova tentativa&#45;&gt;Em processamento</title>
+<path fill="none" stroke="#486879" d="M223.99,-36.42C226.78,-46.72 230.37,-59.95 233.46,-71.37"/>
+<polygon fill="#486879" stroke="#486879" points="231.02,-71.72 235.21,-77.84 235.75,-70.44 231.02,-71.72"/>
+<text xml:space="preserve" text-anchor="middle" x="261.4" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Após espera</text>
+</g>
+<!-- Bloqueado&#45;&gt;Pendente -->
+<g id="d2-edge6" class="edge">
+<title>Bloqueado&#45;&gt;Pendente</title>
+<path fill="none" stroke="#486879" d="M390.31,-22.41C409.53,-26.35 430.35,-34.47 442.27,-51 468.12,-86.86 423.06,-128.75 388.16,-153.79"/>
+<polygon fill="#486879" stroke="#486879" points="386.91,-151.67 382.58,-157.7 389.72,-155.69 386.91,-151.67"/>
+<text xml:space="preserve" text-anchor="middle" x="484.08" y="-93.8" font-family="Arial" font-size="11.00" fill="#284e65">Após correção</text>
+</g>
+</g>
+</svg>
+<figcaption>Uma reserva expirada pode ser retomada com novo token. O suporte pode reenfileirar eventos sem reserva ativa. O reprocessamento remove a cópia anterior.</figcaption></figure><figure style="margin:32px 0;break-inside:avoid"><h3>04 · Identidade e tratamento de alertas</h3><svg style="width:100%;height:auto;max-height:490px" role="img" aria-label="04 · Identidade e tratamento de alertas" width="337pt" height="417pt"
+ viewBox="0.00 0.00 337.00 417.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 412.5)">
+<title>G</title>
+<!-- Conta OEE -->
+<g id="d3-node1" class="node">
+<title>Conta OEE</title>
+<path fill="#e7f6f3" stroke="#218178" d="M142.16,-408.5C142.16,-408.5 75.62,-408.5 75.62,-408.5 69.62,-408.5 63.62,-402.5 63.62,-396.5 63.62,-396.5 63.62,-384.5 63.62,-384.5 63.62,-378.5 69.62,-372.5 75.62,-372.5 75.62,-372.5 142.16,-372.5 142.16,-372.5 148.16,-372.5 154.16,-378.5 154.16,-384.5 154.16,-384.5 154.16,-396.5 154.16,-396.5 154.16,-402.5 148.16,-408.5 142.16,-408.5"/>
+<text xml:space="preserve" text-anchor="middle" x="108.89" y="-385.65" font-family="Arial" font-size="13.00" fill="#153849">Conta OEE</text>
+</g>
+<!-- Sessão do portal -->
+<g id="d3-node2" class="node">
+<title>Sessão do portal</title>
+<path fill="#e7f6f3" stroke="#218178" d="M159.04,-341.5C159.04,-341.5 58.75,-341.5 58.75,-341.5 52.75,-341.5 46.75,-335.5 46.75,-329.5 46.75,-329.5 46.75,-317.5 46.75,-317.5 46.75,-311.5 52.75,-305.5 58.75,-305.5 58.75,-305.5 159.04,-305.5 159.04,-305.5 165.04,-305.5 171.04,-311.5 171.04,-317.5 171.04,-317.5 171.04,-329.5 171.04,-329.5 171.04,-335.5 165.04,-341.5 159.04,-341.5"/>
+<text xml:space="preserve" text-anchor="middle" x="108.89" y="-318.65" font-family="Arial" font-size="13.00" fill="#153849">Sessão do portal</text>
+</g>
+<!-- Conta OEE&#45;&gt;Sessão do portal -->
+<g id="d3-edge1" class="edge">
+<title>Conta OEE&#45;&gt;Sessão do portal</title>
+<path fill="none" stroke="#486879" d="M108.89,-372.08C108.89,-365.38 108.89,-357.58 108.89,-350.25"/>
+<polygon fill="#486879" stroke="#486879" points="111.35,-350.48 108.9,-343.48 106.45,-350.48 111.35,-350.48"/>
+</g>
+<!-- Verificar máquina e linha -->
+<g id="d3-node3" class="node">
+<title>Verificar máquina e linha</title>
+<path fill="#e7f6f3" stroke="#218178" d="M181.91,-274.5C181.91,-274.5 35.88,-274.5 35.88,-274.5 29.88,-274.5 23.88,-268.5 23.88,-262.5 23.88,-262.5 23.88,-250.5 23.88,-250.5 23.88,-244.5 29.88,-238.5 35.88,-238.5 35.88,-238.5 181.91,-238.5 181.91,-238.5 187.91,-238.5 193.91,-244.5 193.91,-250.5 193.91,-250.5 193.91,-262.5 193.91,-262.5 193.91,-268.5 187.91,-274.5 181.91,-274.5"/>
+<text xml:space="preserve" text-anchor="middle" x="108.89" y="-251.65" font-family="Arial" font-size="13.00" fill="#153849">Verificar máquina e linha</text>
+</g>
+<!-- Sessão do portal&#45;&gt;Verificar máquina e linha -->
+<g id="d3-edge2" class="edge">
+<title>Sessão do portal&#45;&gt;Verificar máquina e linha</title>
+<path fill="none" stroke="#486879" d="M108.89,-305.08C108.89,-298.38 108.89,-290.58 108.89,-283.25"/>
+<polygon fill="#486879" stroke="#486879" points="111.35,-283.48 108.9,-276.48 106.45,-283.48 111.35,-283.48"/>
+</g>
+<!-- Recusar acesso -->
+<g id="d3-node4" class="node">
+<title>Recusar acesso</title>
+<path fill="#e7f6f3" stroke="#218178" d="M107.79,-195C107.79,-195 12,-195 12,-195 6,-195 0,-189 0,-183 0,-183 0,-171 0,-171 0,-165 6,-159 12,-159 12,-159 107.79,-159 107.79,-159 113.79,-159 119.79,-165 119.79,-171 119.79,-171 119.79,-183 119.79,-183 119.79,-189 113.79,-195 107.79,-195"/>
+<text xml:space="preserve" text-anchor="middle" x="59.89" y="-172.15" font-family="Arial" font-size="13.00" fill="#153849">Recusar acesso</text>
+</g>
+<!-- Verificar máquina e linha&#45;&gt;Recusar acesso -->
+<g id="d3-edge3" class="edge">
+<title>Verificar máquina e linha&#45;&gt;Recusar acesso</title>
+<path fill="none" stroke="#486879" d="M88.27,-238.17C83.84,-233.73 79.49,-228.72 76.14,-223.5 72.18,-217.31 69.02,-210.02 66.58,-203.11"/>
+<polygon fill="#486879" stroke="#486879" points="69,-202.62 64.52,-196.71 64.34,-204.12 69,-202.62"/>
+<text xml:space="preserve" text-anchor="middle" x="112.52" y="-213.05" font-family="Arial" font-size="11.00" fill="#284e65">Fora do âmbito</text>
+</g>
+<!-- Alerta aberto -->
+<g id="d3-node5" class="node">
+<title>Alerta aberto</title>
+<path fill="#e7f6f3" stroke="#218178" d="M228.04,-195C228.04,-195 151.75,-195 151.75,-195 145.75,-195 139.75,-189 139.75,-183 139.75,-183 139.75,-171 139.75,-171 139.75,-165 145.75,-159 151.75,-159 151.75,-159 228.04,-159 228.04,-159 234.04,-159 240.04,-165 240.04,-171 240.04,-171 240.04,-183 240.04,-183 240.04,-189 234.04,-195 228.04,-195"/>
+<text xml:space="preserve" text-anchor="middle" x="189.89" y="-172.15" font-family="Arial" font-size="13.00" fill="#153849">Alerta aberto</text>
+</g>
+<!-- Verificar máquina e linha&#45;&gt;Alerta aberto -->
+<g id="d3-edge4" class="edge">
+<title>Verificar máquina e linha&#45;&gt;Alerta aberto</title>
+<path fill="none" stroke="#486879" d="M132.51,-238.29C138.37,-233.69 144.51,-228.58 149.89,-223.5 157.19,-216.62 164.59,-208.56 171.02,-201.14"/>
+<polygon fill="#486879" stroke="#486879" points="172.5,-203.18 175.18,-196.26 168.78,-200 172.5,-203.18"/>
+<text xml:space="preserve" text-anchor="middle" x="188.59" y="-213.05" font-family="Arial" font-size="11.00" fill="#284e65">Autorizado</text>
+</g>
+<!-- Reconhecido -->
+<g id="d3-node6" class="node">
+<title>Reconhecido</title>
+<path fill="#e7f6f3" stroke="#218178" d="M228.79,-115.5C228.79,-115.5 151,-115.5 151,-115.5 145,-115.5 139,-109.5 139,-103.5 139,-103.5 139,-91.5 139,-91.5 139,-85.5 145,-79.5 151,-79.5 151,-79.5 228.79,-79.5 228.79,-79.5 234.79,-79.5 240.79,-85.5 240.79,-91.5 240.79,-91.5 240.79,-103.5 240.79,-103.5 240.79,-109.5 234.79,-115.5 228.79,-115.5"/>
+<text xml:space="preserve" text-anchor="middle" x="189.89" y="-92.65" font-family="Arial" font-size="13.00" fill="#153849">Reconhecido</text>
+</g>
+<!-- Alerta aberto&#45;&gt;Reconhecido -->
+<g id="d3-edge5" class="edge">
+<title>Alerta aberto&#45;&gt;Reconhecido</title>
+<path fill="none" stroke="#486879" d="M189.89,-158.8C189.89,-148.64 189.89,-135.57 189.89,-124.21"/>
+<polygon fill="#486879" stroke="#486879" points="192.35,-124.43 189.9,-117.43 187.45,-124.43 192.35,-124.43"/>
+<text xml:space="preserve" text-anchor="middle" x="249.14" y="-133.55" font-family="Arial" font-size="11.00" fill="#284e65">Conta FlowGuard e nota</text>
+</g>
+<!-- Resolvido -->
+<g id="d3-node7" class="node">
+<title>Resolvido</title>
+<path fill="#e7f6f3" stroke="#218178" d="M219.04,-36C219.04,-36 160.75,-36 160.75,-36 154.75,-36 148.75,-30 148.75,-24 148.75,-24 148.75,-12 148.75,-12 148.75,-6 154.75,0 160.75,0 160.75,0 219.04,0 219.04,0 225.04,0 231.04,-6 231.04,-12 231.04,-12 231.04,-24 231.04,-24 231.04,-30 225.04,-36 219.04,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="189.89" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Resolvido</text>
+</g>
+<!-- Reconhecido&#45;&gt;Resolvido -->
+<g id="d3-edge6" class="edge">
+<title>Reconhecido&#45;&gt;Resolvido</title>
+<path fill="none" stroke="#486879" d="M189.89,-79.3C189.89,-69.14 189.89,-56.07 189.89,-44.71"/>
+<polygon fill="#486879" stroke="#486879" points="192.35,-44.93 189.9,-37.93 187.45,-44.93 192.35,-44.93"/>
+<text xml:space="preserve" text-anchor="middle" x="259.27" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Engenheiro ou administrador</text>
+</g>
+</g>
+</svg>
+<figcaption>O portal verifica a sessão, a origem e o acesso à linha antes de transmitir a ação. O FlowGuard aplica as permissões pessoais. O estado do alerta é independente da correlação.</figcaption></figure><figure style="margin:32px 0;break-inside:avoid"><h3>05 · Quando apresentar uma previsão</h3><svg style="width:100%;height:auto;max-height:490px" role="img" aria-label="05 · Quando apresentar uma previsão" width="392pt" height="350pt"
+ viewBox="0.00 0.00 392.00 350.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d4-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 345.5)">
+<title>G</title>
+<!-- Sensor ativo e perfil definido -->
+<g id="d4-node1" class="node">
+<title>Sensor ativo e perfil definido</title>
+<path fill="#e7f6f3" stroke="#218178" d="M244.91,-341.5C244.91,-341.5 75.62,-341.5 75.62,-341.5 69.62,-341.5 63.62,-335.5 63.62,-329.5 63.62,-329.5 63.62,-317.5 63.62,-317.5 63.62,-311.5 69.62,-305.5 75.62,-305.5 75.62,-305.5 244.91,-305.5 244.91,-305.5 250.91,-305.5 256.91,-311.5 256.91,-317.5 256.91,-317.5 256.91,-329.5 256.91,-329.5 256.91,-335.5 250.91,-341.5 244.91,-341.5"/>
+<text xml:space="preserve" text-anchor="middle" x="160.27" y="-318.65" font-family="Arial" font-size="13.00" fill="#153849">Sensor ativo e perfil definido</text>
+</g>
+<!-- Validar datas, unidade e atualidade -->
+<g id="d4-node2" class="node">
+<title>Validar datas, unidade e atualidade</title>
+<path fill="#e7f6f3" stroke="#218178" d="M264.79,-274.5C264.79,-274.5 55.75,-274.5 55.75,-274.5 49.75,-274.5 43.75,-268.5 43.75,-262.5 43.75,-262.5 43.75,-250.5 43.75,-250.5 43.75,-244.5 49.75,-238.5 55.75,-238.5 55.75,-238.5 264.79,-238.5 264.79,-238.5 270.79,-238.5 276.79,-244.5 276.79,-250.5 276.79,-250.5 276.79,-262.5 276.79,-262.5 276.79,-268.5 270.79,-274.5 264.79,-274.5"/>
+<text xml:space="preserve" text-anchor="middle" x="160.27" y="-251.65" font-family="Arial" font-size="13.00" fill="#153849">Validar datas, unidade e atualidade</text>
+</g>
+<!-- Sensor ativo e perfil definido&#45;&gt;Validar datas, unidade e atualidade -->
+<g id="d4-edge1" class="edge">
+<title>Sensor ativo e perfil definido&#45;&gt;Validar datas, unidade e atualidade</title>
+<path fill="none" stroke="#486879" d="M160.27,-305.08C160.27,-298.38 160.27,-290.58 160.27,-283.25"/>
+<polygon fill="#486879" stroke="#486879" points="162.72,-283.48 160.27,-276.48 157.82,-283.48 162.72,-283.48"/>
+</g>
+<!-- Critério atingido -->
+<g id="d4-node3" class="node">
+<title>Critério atingido</title>
+<path fill="#e7f6f3" stroke="#218178" d="M122.04,-195C122.04,-195 28.5,-195 28.5,-195 22.5,-195 16.5,-189 16.5,-183 16.5,-183 16.5,-171 16.5,-171 16.5,-165 22.5,-159 28.5,-159 28.5,-159 122.04,-159 122.04,-159 128.04,-159 134.04,-165 134.04,-171 134.04,-171 134.04,-183 134.04,-183 134.04,-189 128.04,-195 122.04,-195"/>
+<text xml:space="preserve" text-anchor="middle" x="75.27" y="-172.15" font-family="Arial" font-size="13.00" fill="#153849">Critério atingido</text>
+</g>
+<!-- Validar datas, unidade e atualidade&#45;&gt;Critério atingido -->
+<g id="d4-edge2" class="edge">
+<title>Validar datas, unidade e atualidade&#45;&gt;Critério atingido</title>
+<path fill="none" stroke="#486879" d="M90.25,-238.04C84.33,-234.13 79.07,-229.35 75.02,-223.5 71.1,-217.84 69.88,-210.76 69.97,-203.88"/>
+<polygon fill="#486879" stroke="#486879" points="72.41,-204.08 70.56,-196.9 67.53,-203.67 72.41,-204.08"/>
+<text xml:space="preserve" text-anchor="middle" x="148.14" y="-213.05" font-family="Arial" font-size="11.00" fill="#284e65">Último valor no limite ou acima</text>
+</g>
+<!-- Verificar histórico -->
+<g id="d4-node4" class="node">
+<title>Verificar histórico</title>
+<path fill="#e7f6f3" stroke="#218178" d="M297.16,-195C297.16,-195 195.38,-195 195.38,-195 189.38,-195 183.38,-189 183.38,-183 183.38,-183 183.38,-171 183.38,-171 183.38,-165 189.38,-159 195.38,-159 195.38,-159 297.16,-159 297.16,-159 303.16,-159 309.16,-165 309.16,-171 309.16,-171 309.16,-183 309.16,-183 309.16,-189 303.16,-195 297.16,-195"/>
+<text xml:space="preserve" text-anchor="middle" x="246.27" y="-172.15" font-family="Arial" font-size="13.00" fill="#153849">Verificar histórico</text>
+</g>
+<!-- Validar datas, unidade e atualidade&#45;&gt;Verificar histórico -->
+<g id="d4-edge3" class="edge">
+<title>Validar datas, unidade e atualidade&#45;&gt;Verificar histórico</title>
+<path fill="none" stroke="#486879" d="M202.65,-238.08C209.72,-233.98 216.59,-229.13 222.27,-223.5 228.14,-217.68 232.9,-210.13 236.59,-202.85"/>
+<polygon fill="#486879" stroke="#486879" points="238.8,-203.91 239.53,-196.53 234.36,-201.84 238.8,-203.91"/>
+<text xml:space="preserve" text-anchor="middle" x="270.38" y="-213.05" font-family="Arial" font-size="11.00" fill="#284e65">Abaixo do limite</text>
+</g>
+<!-- Ajustar tendência -->
+<g id="d4-node5" class="node">
+<title>Ajustar tendência</title>
+<path fill="#e7f6f3" stroke="#218178" d="M214.91,-115.5C214.91,-115.5 111.62,-115.5 111.62,-115.5 105.62,-115.5 99.62,-109.5 99.62,-103.5 99.62,-103.5 99.62,-91.5 99.62,-91.5 99.62,-85.5 105.62,-79.5 111.62,-79.5 111.62,-79.5 214.91,-79.5 214.91,-79.5 220.91,-79.5 226.91,-85.5 226.91,-91.5 226.91,-91.5 226.91,-103.5 226.91,-103.5 226.91,-109.5 220.91,-115.5 214.91,-115.5"/>
+<text xml:space="preserve" text-anchor="middle" x="163.27" y="-92.65" font-family="Arial" font-size="13.00" fill="#153849">Ajustar tendência</text>
+</g>
+<!-- Verificar histórico&#45;&gt;Ajustar tendência -->
+<g id="d4-edge4" class="edge">
+<title>Verificar histórico&#45;&gt;Ajustar tendência</title>
+<path fill="none" stroke="#486879" d="M183.22,-161.44C175.37,-157.07 168.34,-151.39 163.27,-144 159.37,-138.32 158.13,-131.23 158.19,-124.35"/>
+<polygon fill="#486879" stroke="#486879" points="160.63,-124.55 158.73,-117.38 155.74,-124.17 160.63,-124.55"/>
+<text xml:space="preserve" text-anchor="middle" x="238.27" y="-133.55" font-family="Arial" font-size="11.00" fill="#284e65">Amostras e duração suficientes</text>
+</g>
+<!-- Mostrar motivo -->
+<g id="d4-node6" class="node">
+<title>Mostrar motivo</title>
+<path fill="#e7f6f3" stroke="#218178" d="M314.66,-36C314.66,-36 227.88,-36 227.88,-36 221.88,-36 215.88,-30 215.88,-24 215.88,-24 215.88,-12 215.88,-12 215.88,-6 221.88,0 227.88,0 227.88,0 314.66,0 314.66,0 320.66,0 326.66,-6 326.66,-12 326.66,-12 326.66,-24 326.66,-24 326.66,-30 320.66,-36 314.66,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="271.27" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Mostrar motivo</text>
+</g>
+<!-- Verificar histórico&#45;&gt;Mostrar motivo -->
+<g id="d4-edge5" class="edge">
+<title>Verificar histórico&#45;&gt;Mostrar motivo</title>
+<path fill="none" stroke="#486879" d="M299.74,-158.56C305.48,-154.63 310.56,-149.84 314.27,-144 336.42,-109.1 332.82,-87.94 314.27,-51 312.67,-47.82 310.59,-44.87 308.21,-42.17"/>
+<polygon fill="#486879" stroke="#486879" points="309.99,-40.48 303.27,-37.34 306.56,-43.98 309.99,-40.48"/>
+<text xml:space="preserve" text-anchor="middle" x="356.56" y="-93.8" font-family="Arial" font-size="11.00" fill="#284e65">Insuficiente</text>
+</g>
+<!-- Ajustar tendência&#45;&gt;Mostrar motivo -->
+<g id="d4-edge6" class="edge">
+<title>Ajustar tendência&#45;&gt;Mostrar motivo</title>
+<path fill="none" stroke="#486879" d="M164.85,-79.44C166.56,-69.96 170.12,-58.59 177.52,-51 185.91,-42.4 196.7,-36.1 207.96,-31.5"/>
+<polygon fill="#486879" stroke="#486879" points="208.69,-33.85 214.39,-29.11 206.98,-29.26 208.69,-33.85"/>
+<text xml:space="preserve" text-anchor="middle" x="245.39" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Instável ou fora do horizonte</text>
+</g>
+<!-- Tempo até ao limite -->
+<g id="d4-node7" class="node">
+<title>Tempo até ao limite</title>
+<path fill="#e7f6f3" stroke="#218178" d="M126.54,-36C126.54,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 126.54,0 126.54,0 132.54,0 138.54,-6 138.54,-12 138.54,-12 138.54,-24 138.54,-24 138.54,-30 132.54,-36 126.54,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="69.27" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Tempo até ao limite</text>
+</g>
+<!-- Ajustar tendência&#45;&gt;Tempo até ao limite -->
+<g id="d4-edge7" class="edge">
+<title>Ajustar tendência&#45;&gt;Tempo até ao limite</title>
+<path fill="none" stroke="#486879" d="M99.49,-86.38C87.86,-81.61 77.11,-74.65 69.77,-64.5 65.64,-58.79 64.33,-51.55 64.37,-44.52"/>
+<polygon fill="#486879" stroke="#486879" points="66.78,-45.15 64.84,-37.99 61.9,-44.8 66.78,-45.15"/>
+<text xml:space="preserve" text-anchor="middle" x="111.02" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Projeção elegível</text>
+</g>
+</g>
+</svg>
+<figcaption>O limite de fim de vida é configurado pela engenharia. O cálculo usa o tempo real entre leituras. Um sinal estável pode não produzir estimativa.</figcaption></figure><figure style="margin:32px 0;break-inside:avoid"><h3>06 · Arranque local de ensaio</h3><svg style="width:100%;height:auto;max-height:490px" role="img" aria-label="06 · Arranque local de ensaio" width="261pt" height="459pt"
+ viewBox="0.00 0.00 261.00 459.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d5-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 454.5)">
+<title>G</title>
+<!-- Lançador Windows -->
+<g id="d5-node1" class="node">
+<title>Lançador Windows</title>
+<path fill="#e7f6f3" stroke="#218178" d="M171.54,-450.5C171.54,-450.5 58.5,-450.5 58.5,-450.5 52.5,-450.5 46.5,-444.5 46.5,-438.5 46.5,-438.5 46.5,-426.5 46.5,-426.5 46.5,-420.5 52.5,-414.5 58.5,-414.5 58.5,-414.5 171.54,-414.5 171.54,-414.5 177.54,-414.5 183.54,-420.5 183.54,-426.5 183.54,-426.5 183.54,-438.5 183.54,-438.5 183.54,-444.5 177.54,-450.5 171.54,-450.5"/>
+<text xml:space="preserve" text-anchor="middle" x="115.02" y="-427.65" font-family="Arial" font-size="13.00" fill="#153849">Lançador Windows</text>
+</g>
+<!-- Docker e configuração local -->
+<g id="d5-node2" class="node">
+<title>Docker e configuração local</title>
+<path fill="#e7f6f3" stroke="#218178" d="M197.79,-383.5C197.79,-383.5 32.25,-383.5 32.25,-383.5 26.25,-383.5 20.25,-377.5 20.25,-371.5 20.25,-371.5 20.25,-359.5 20.25,-359.5 20.25,-353.5 26.25,-347.5 32.25,-347.5 32.25,-347.5 197.79,-347.5 197.79,-347.5 203.79,-347.5 209.79,-353.5 209.79,-359.5 209.79,-359.5 209.79,-371.5 209.79,-371.5 209.79,-377.5 203.79,-383.5 197.79,-383.5"/>
+<text xml:space="preserve" text-anchor="middle" x="115.02" y="-360.65" font-family="Arial" font-size="13.00" fill="#153849">Docker e configuração local</text>
+</g>
+<!-- Lançador Windows&#45;&gt;Docker e configuração local -->
+<g id="d5-edge1" class="edge">
+<title>Lançador Windows&#45;&gt;Docker e configuração local</title>
+<path fill="none" stroke="#486879" d="M115.02,-414.08C115.02,-407.38 115.02,-399.58 115.02,-392.25"/>
+<polygon fill="#486879" stroke="#486879" points="117.47,-392.48 115.02,-385.48 112.57,-392.48 117.47,-392.48"/>
+</g>
+<!-- Três bases e migração do Bridge -->
+<g id="d5-node3" class="node">
+<title>Três bases e migração do Bridge</title>
+<path fill="#e7f6f3" stroke="#218178" d="M213.16,-316.5C213.16,-316.5 16.88,-316.5 16.88,-316.5 10.88,-316.5 4.88,-310.5 4.88,-304.5 4.88,-304.5 4.88,-292.5 4.88,-292.5 4.88,-286.5 10.88,-280.5 16.88,-280.5 16.88,-280.5 213.16,-280.5 213.16,-280.5 219.16,-280.5 225.16,-286.5 225.16,-292.5 225.16,-292.5 225.16,-304.5 225.16,-304.5 225.16,-310.5 219.16,-316.5 213.16,-316.5"/>
+<text xml:space="preserve" text-anchor="middle" x="115.02" y="-293.65" font-family="Arial" font-size="13.00" fill="#153849">Três bases e migração do Bridge</text>
+</g>
+<!-- Docker e configuração local&#45;&gt;Três bases e migração do Bridge -->
+<g id="d5-edge2" class="edge">
+<title>Docker e configuração local&#45;&gt;Três bases e migração do Bridge</title>
+<path fill="none" stroke="#486879" d="M115.02,-347.08C115.02,-340.38 115.02,-332.58 115.02,-325.25"/>
+<polygon fill="#486879" stroke="#486879" points="117.47,-325.48 115.02,-318.48 112.57,-325.48 117.47,-325.48"/>
+</g>
+<!-- Bridge, OEE e FlowGuard -->
+<g id="d5-node4" class="node">
+<title>Bridge, OEE e FlowGuard</title>
+<path fill="#e7f6f3" stroke="#218178" d="M191.79,-249.5C191.79,-249.5 38.25,-249.5 38.25,-249.5 32.25,-249.5 26.25,-243.5 26.25,-237.5 26.25,-237.5 26.25,-225.5 26.25,-225.5 26.25,-219.5 32.25,-213.5 38.25,-213.5 38.25,-213.5 191.79,-213.5 191.79,-213.5 197.79,-213.5 203.79,-219.5 203.79,-225.5 203.79,-225.5 203.79,-237.5 203.79,-237.5 203.79,-243.5 197.79,-249.5 191.79,-249.5"/>
+<text xml:space="preserve" text-anchor="middle" x="115.02" y="-226.65" font-family="Arial" font-size="13.00" fill="#153849">Bridge, OEE e FlowGuard</text>
+</g>
+<!-- Três bases e migração do Bridge&#45;&gt;Bridge, OEE e FlowGuard -->
+<g id="d5-edge3" class="edge">
+<title>Três bases e migração do Bridge&#45;&gt;Bridge, OEE e FlowGuard</title>
+<path fill="none" stroke="#486879" d="M115.02,-280.08C115.02,-273.38 115.02,-265.58 115.02,-258.25"/>
+<polygon fill="#486879" stroke="#486879" points="117.47,-258.48 115.02,-251.48 112.57,-258.48 117.47,-258.48"/>
+</g>
+<!-- Verificar APIs e preparar exemplos -->
+<g id="d5-node5" class="node">
+<title>Verificar APIs e preparar exemplos</title>
+<path fill="#e7f6f3" stroke="#218178" d="M218.04,-182.5C218.04,-182.5 12,-182.5 12,-182.5 6,-182.5 0,-176.5 0,-170.5 0,-170.5 0,-158.5 0,-158.5 0,-152.5 6,-146.5 12,-146.5 12,-146.5 218.04,-146.5 218.04,-146.5 224.04,-146.5 230.04,-152.5 230.04,-158.5 230.04,-158.5 230.04,-170.5 230.04,-170.5 230.04,-176.5 224.04,-182.5 218.04,-182.5"/>
+<text xml:space="preserve" text-anchor="middle" x="115.02" y="-159.65" font-family="Arial" font-size="13.00" fill="#153849">Verificar APIs e preparar exemplos</text>
+</g>
+<!-- Bridge, OEE e FlowGuard&#45;&gt;Verificar APIs e preparar exemplos -->
+<g id="d5-edge4" class="edge">
+<title>Bridge, OEE e FlowGuard&#45;&gt;Verificar APIs e preparar exemplos</title>
+<path fill="none" stroke="#486879" d="M115.02,-213.08C115.02,-206.38 115.02,-198.58 115.02,-191.25"/>
+<polygon fill="#486879" stroke="#486879" points="117.47,-191.48 115.02,-184.48 112.57,-191.48 117.47,-191.48"/>
+</g>
+<!-- Confirmar correlação e acesso -->
+<g id="d5-node6" class="node">
+<title>Confirmar correlação e acesso</title>
+<path fill="#e7f6f3" stroke="#218178" d="M206.04,-115.5C206.04,-115.5 24,-115.5 24,-115.5 18,-115.5 12,-109.5 12,-103.5 12,-103.5 12,-91.5 12,-91.5 12,-85.5 18,-79.5 24,-79.5 24,-79.5 206.04,-79.5 206.04,-79.5 212.04,-79.5 218.04,-85.5 218.04,-91.5 218.04,-91.5 218.04,-103.5 218.04,-103.5 218.04,-109.5 212.04,-115.5 206.04,-115.5"/>
+<text xml:space="preserve" text-anchor="middle" x="115.02" y="-92.65" font-family="Arial" font-size="13.00" fill="#153849">Confirmar correlação e acesso</text>
+</g>
+<!-- Verificar APIs e preparar exemplos&#45;&gt;Confirmar correlação e acesso -->
+<g id="d5-edge5" class="edge">
+<title>Verificar APIs e preparar exemplos&#45;&gt;Confirmar correlação e acesso</title>
+<path fill="none" stroke="#486879" d="M115.02,-146.08C115.02,-139.38 115.02,-131.58 115.02,-124.25"/>
+<polygon fill="#486879" stroke="#486879" points="117.47,-124.48 115.02,-117.48 112.57,-124.48 117.47,-124.48"/>
+</g>
+<!-- Abrir portal -->
+<g id="d5-node7" class="node">
+<title>Abrir portal</title>
+<path fill="#e7f6f3" stroke="#218178" d="M80.54,-36C80.54,-36 15.5,-36 15.5,-36 9.5,-36 3.5,-30 3.5,-24 3.5,-24 3.5,-12 3.5,-12 3.5,-6 9.5,0 15.5,0 15.5,0 80.54,0 80.54,0 86.54,0 92.54,-6 92.54,-12 92.54,-12 92.54,-24 92.54,-24 92.54,-30 86.54,-36 80.54,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="48.02" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Abrir portal</text>
+</g>
+<!-- Confirmar correlação e acesso&#45;&gt;Abrir portal -->
+<g id="d5-edge6" class="edge">
+<title>Confirmar correlação e acesso&#45;&gt;Abrir portal</title>
+<path fill="none" stroke="#486879" d="M100.15,-79.3C90.85,-68.54 78.73,-54.53 68.53,-42.72"/>
+<polygon fill="#486879" stroke="#486879" points="70.5,-41.26 64.07,-37.56 66.79,-44.46 70.5,-41.26"/>
+<text xml:space="preserve" text-anchor="middle" x="106.16" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Sucesso</text>
+</g>
+<!-- Mostrar diagnóstico -->
+<g id="d5-node8" class="node">
+<title>Mostrar diagnóstico</title>
+<path fill="#e7f6f3" stroke="#218178" d="M241.04,-36C241.04,-36 125,-36 125,-36 119,-36 113,-30 113,-24 113,-24 113,-12 113,-12 113,-6 119,0 125,0 125,0 241.04,0 241.04,0 247.04,0 253.04,-6 253.04,-12 253.04,-12 253.04,-24 253.04,-24 253.04,-30 247.04,-36 241.04,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="183.02" y="-13.15" font-family="Arial" font-size="13.00" fill="#153849">Mostrar diagnóstico</text>
+</g>
+<!-- Confirmar correlação e acesso&#45;&gt;Mostrar diagnóstico -->
+<g id="d5-edge7" class="edge">
+<title>Confirmar correlação e acesso&#45;&gt;Mostrar diagnóstico</title>
+<path fill="none" stroke="#486879" d="M130.11,-79.3C139.55,-68.54 151.85,-54.53 162.21,-42.72"/>
+<polygon fill="#486879" stroke="#486879" points="163.96,-44.43 166.74,-37.56 160.28,-41.2 163.96,-44.43"/>
+<text xml:space="preserve" text-anchor="middle" x="166.59" y="-54.05" font-family="Arial" font-size="11.00" fill="#284e65">Falha</text>
+</g>
+</g>
+</svg>
+<figcaption>A validação pode encontrar uma correlação anterior. Para comprovar um novo ciclo, siga um ID de entrega criado no próprio ensaio.</figcaption></figure>
+
+<h2 id="percurso-de-uma-ocorrência">Percurso de uma ocorrência</h2>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Quem decide</th>
+<th>Evidência que deve ficar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · Recolha</td>
+<td>FlowGuard valida sensor ativo, unidade e leitura</td>
+<td>ID da leitura, instante e valor bruto</td>
+</tr>
+<tr>
+<td>2 · Avaliação</td>
+<td>Motor de telemetria calcula estatísticas e compara a média com os limites</td>
+<td>Média, mediana, janela e gravidade</td>
+</tr>
+<tr>
+<td>3 · Persistência</td>
+<td>FlowGuard grava leitura, eventual alerta, mudança de estado e mensagem de saída na mesma transação</td>
+<td>ID do alerta e ID distinto da entrega</td>
+</tr>
+<tr>
+<td>4 · Entrega</td>
+<td>Emissor assina e envia o conteúdo original</td>
+<td>Resultado HTTP e estado da fila de saída</td>
+</tr>
+<tr>
+<td>5 · Receção</td>
+<td>Bridge valida assinatura, identificadores e conteúdo, grava antes de confirmar</td>
+<td>ID único e resumo dos bytes</td>
+</tr>
+<tr>
+<td>6 · Associação</td>
+<td>Processo de fundo associa linha, máquina e turno</td>
+<td>Estado, tentativas e cópia dos indicadores</td>
+</tr>
+<tr>
+<td>7 · Consulta</td>
+<td>Portal combina fontes segundo as máquinas autorizadas</td>
+<td>Hora, linha, estado e turno</td>
+</tr>
+<tr>
+<td>8 · Intervenção</td>
+<td>Utilizador confirma uma ação com identidade FlowGuard</td>
+<td>Estado atualizado na origem e ordem de trabalho</td>
+</tr>
+</tbody>
+</table>
+<p>A produção segue um percurso independente. O OEE recebe os registos, valida máquina e janela, calcula indicadores e disponibiliza os turnos pela API. A previsão é calculada a pedido no Bridge quando se consulta um sensor. Pode existir sem correlação. O reconhecimento de um alerta não recalcula o OEE nem elimina a ocorrência.</p>
+<h2 id="contrato-de-entrega">Contrato de entrega</h2>
+<p>O emissor envia JSON por POST /api/v1/events/flowguard com X-FlowGuard-Event-Id e X-FlowGuard-Signature. O segundo contém o prefixo sha256= e o HMAC-SHA256 hexadecimal dos bytes transmitidos. Preserve o corpo sem normalizar espaços ou ordem dos campos. O limite é 32 KiB. Campos exigidos — alertId, sensorId, lineId, readingId, severity, message e triggeredAt com zona horária. A mensagem aceita 1 a 2048 caracteres. Gravidades permitidas — WARNING e CRITICAL.</p>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Interpretação para o emissor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>202</td>
+<td>Gravação nova. A associação ainda pode estar pendente.</td>
+</tr>
+<tr>
+<td>200</td>
+<td>Mesmo identificador e conteúdo já guardado</td>
+</tr>
+<tr>
+<td>400 ou 401</td>
+<td>Verificar identificadores, formato do corpo, segredo e assinatura</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Mesmo identificador com bytes diferentes. Investigar a origem antes de reenviar.</td>
+</tr>
+<tr>
+<td>413 ou 415</td>
+<td>Verificar tamanho e codificação do corpo</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Serviço indisponível. Inspecionar dependências e fila de saída.</td>
+</tr>
+</tbody>
+</table>
+<p>O FlowGuard tenta a entrega até cinco vezes em falhas de rede, 429 ou 5xx. Outros erros HTTP podem terminar a entrega imediatamente. No Bridge, cada reserva de trabalho dura 60 segundos e usa um identificador exclusivo. Apenas o detentor atual pode concluir a gravação. As consultas externas ao OEE ficam fora da transação do Bridge.</p>
+<p>O processo procura turnos numa janela de 48 horas para cada lado do alerta, pois a origem devolve turnos contidos na consulta. Aceita um único turno da máquina com início inclusivo e fim exclusivo. Sem turno ou perante falha transitória, repete até 48 tentativas com espera inicial de 30 segundos, duplicada até uma hora. Sem mapeamento, com ambiguidade ou erro permanente, bloqueia.</p>
+<h2 id="registo-das-decisões-implementadas">Registo das decisões implementadas</h2>
+<table>
+<thead>
+<tr>
+<th>Referência</th>
+<th>Decisão e motivo</th>
+<th>Consequência operacional</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADR-001</td>
+<td>Caixa de entrada PostgreSQL para resistir a entregas repetidas e reinícios</td>
+<td>Conservar IDs e resumos durante a janela de repetição</td>
+</tr>
+<tr>
+<td>ADR-002</td>
+<td>Mapeamento explícito e associação temporal para evitar inferir produção</td>
+<td>Rever o cadastro após trocar uma linha ou máquina</td>
+</tr>
+<tr>
+<td>ADR-003</td>
+<td>Repetições limitadas para evitar uma fila interminável</td>
+<td>Suporte investiga bloqueios e repete após correção</td>
+</tr>
+<tr>
+<td>ADR-004</td>
+<td>Portal central no Bridge para reunir os dados sem replicar a lógica do OEE</td>
+<td>O login depende do OEE. Falha de leitura do FlowGuard admite consulta parcial.</td>
+</tr>
+<tr>
+<td>ADR-005</td>
+<td>Separação de identidade para manter as ações na origem</td>
+<td>OEE delimita máquinas, conta técnica lê e conta pessoal FlowGuard atua</td>
+</tr>
+<tr>
+<td>ADR-006</td>
+<td>Instalação por empresa para separar dados e segredos</td>
+<td>Repetir configuração, recuperação e aceitação nos cinco destinos</td>
+</tr>
+<tr>
+<td>ADR-007</td>
+<td>Projeção por componente e critério explícito para permitir auditoria</td>
+<td>Sem perfil validado não assumir capacidade preditiva industrial</td>
+</tr>
+<tr>
+<td>ADR-008</td>
+<td>Serviços locais em rede partilhada para aceitar chamadas HTTP de loopback</td>
+<td>Utilizar apenas em desenvolvimento. Produção exige origens HTTPS independentes.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sessões-e-fronteiras-de-acesso">Sessões e fronteiras de acesso</h2>
+<p>A sessão utiliza um cookie HttpOnly, SameSite Strict e Secure em HTTPS, limitado a /portal. O token OEE permanece no servidor. Reiniciar invalida sessões. Várias réplicas exigem afinidade ou armazenamento partilhado. O limite de entrada do portal é global por processo, 60 pedidos por minuto, com até 500 sessões. A política do OEE limita a 10 entradas por minuto por IP. Teste o pico de mudança de turno, pois o Bridge pode concentrar os pedidos no mesmo endereço.</p>
+<p>Uma ação sobre um alerta exige sessão, origem correta, alerta recente de linha autorizada e credenciais pessoais aceites pelo FlowGuard. A conta de leitura deve ter privilégios mínimos. Na origem, o perfil OPERATOR também pode reconhecer alertas. Restrinja rotas técnicas onde possível. Nunca ative registo de corpos de autenticação ou cabeçalhos privados no proxy.</p>
+</article><article><h1 id="plano-de-aceitação">Plano de aceitação</h1>
+<h2 id="ensaios-repetíveis">Ensaios repetíveis</h2>
+<p>Execute em pré-produção com uma linha dedicada ao ensaio. Registe versão, ambiente, responsável, início e fim UTC, resultado obtido e referência da evidência. Não injete leituras artificiais em equipamentos em produção.</p>
+<table>
+<thead>
+<tr>
+<th>Prova</th>
+<th>Como executar</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01 · Arranque</td>
+<td>Reiniciar anfitrião, aguardar serviços e abrir favorito autorizado</td>
+<td>Login disponível, dados preservados e fontes acessíveis</td>
+</tr>
+<tr>
+<td>A02 · Isolamento</td>
+<td>Entrar como operador atribuído à máquina A e tentar consultar B</td>
+<td>Sem dados da máquina B, incluindo sensores e eventos</td>
+</tr>
+<tr>
+<td>A03 · Fluxo completo</td>
+<td>Importar turno, gerar nova anomalia no FlowGuard e seguir o mesmo ID de entrega</td>
+<td>DISPATCHED na origem, CORRELATED no Bridge e turno idêntico no OEE</td>
+</tr>
+<tr>
+<td>A04 · Repetição</td>
+<td>Reentregar os mesmos bytes assinados com o mesmo ID</td>
+<td>HTTP 200 e uma única entrada. Alteração assinada com mesmo ID dá 409.</td>
+</tr>
+<tr>
+<td>A05 · Turno atrasado</td>
+<td>Emitir alerta antes do ficheiro e importar dentro do prazo de repetição</td>
+<td>RETRY seguido de CORRELATED</td>
+</tr>
+<tr>
+<td>A06 · Mapeamento</td>
+<td>Usar linha de ensaio sem associação e depois corrigir, reiniciar e repetir</td>
+<td>BLOCKED visível na API técnica e associação correta após intervenção</td>
+</tr>
+<tr>
+<td>A07 · Alertas</td>
+<td>Reconhecer como operador, tentar resolver sem permissão e depois como engenheiro</td>
+<td>Nota guardada, recusa ao operador e resolução confirmada</td>
+</tr>
+<tr>
+<td>A08 · Gráficos</td>
+<td>Comparar uma amostra e um turno com as origens em PC e tablet</td>
+<td>Valores, unidades e horas coerentes. Sem sobreposição de controlos.</td>
+</tr>
+<tr>
+<td>A09 · Projeção</td>
+<td>Testar série crescente conhecida, série estável, sensor inativo e dados antigos</td>
+<td>Horas apenas na série elegível. Motivo visível nos restantes casos.</td>
+</tr>
+<tr>
+<td>A10 · Falhas</td>
+<td>Interromper temporariamente uma origem de ensaio e restaurar</td>
+<td>Indicação de falha, recuperação e reconciliação das entregas</td>
+</tr>
+<tr>
+<td>A11 · Segurança</td>
+<td>Validar certificado, acesso fora da rede permitida, assinatura incorreta e sessão expirada</td>
+<td>Certificado confiável e acessos indevidos recusados</td>
+</tr>
+<tr>
+<td>A12 · Continuidade</td>
+<td>Restaurar cópia isolada e simular incidente de fila</td>
+<td>Dados reconciliados, alerta recebido e tempos registados</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ferramentas-de-verificação">Ferramentas de verificação</h2>
+<p>Na raiz do Bridge, a equipa técnica pode executar os comandos abaixo. A verificação de release exige Docker e usa PostgreSQL descartável. O verificador online requer o perfil privado correto e o UUID da entrega. Substitua o domínio e o identificador pelos do ensaio.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pnpm typecheck</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pnpm build</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pnpm test</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">./</span>scripts<span class="op">/</span>verify-release<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>node scripts<span class="op">/</span>verify-live<span class="op">.</span><span class="fu">cjs</span> empresa-01 https<span class="op">://</span>bridge<span class="op">.</span><span class="fu">example</span><span class="op">.</span><span class="fu">invalid</span> UUID_DO_EVENTO</span></code></pre></div>
+<p>O verificador online consulta prontidão, evento, mapeamento, turno atual por API autenticada e métricas. Confirme à parte o mesmo ID na fila de saída FlowGuard. A coleção Bruno do Bridge e o teste PostgreSQL com origem simulada não demonstram por si só a entrega entre as três aplicações.</p>
+<h2 id="ficha-de-aprovação-por-instalação">Ficha de aprovação por instalação</h2>
+<table>
+<thead>
+<tr>
+<th>Campo a preencher</th>
+<th>Registo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empresa, ambiente e URL</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Versões dos três serviços e data UTC</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Linha, máquina, alerta, entrega e turno</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Resultados A01 a A12 e referências</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Cópia restaurada, duração e perdas</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Estado da calibração por componente</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Exceções, mitigação, responsável e prazo</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Formação, contacto de suporte e reversão</td>
+<td>_________________________________</td>
+</tr>
+<tr>
+<td>Decisão, data e aprovadores</td>
+<td>_________________________________</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Estado documental em 18 de dezembro de 2026.</strong> A versão do Bridge teve 29 testes unitários e HTTP aprovados. Há evidência anterior de dois testes PostgreSQL e oito Bruno. A validação das cinco instalações continua em aberto. Não autorize a entrada em produção com falhas críticas de identidade, integridade, recuperação ou entrega. Se a calibração não estiver aprovada, mantenha os perfis de previsão desativados.</p>
+</article><a href="#indice">Voltar ao índice</a></main></body></html>
