@@ -1,0 +1,112 @@
+# Local development only. The three applications share the Bridge network
+# namespace to keep source APIs private and allow loopback HTTP callbacks.
+services:
+  flow-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: flowguard_user
+      POSTGRES_PASSWORD: ${FLOW_DB_PASSWORD:?Run the local launcher}
+      POSTGRES_DB: flowguard_db
+    volumes:
+      - flow_data:/var/lib/postgresql/data
+      - ../flow-guard-engine/backend/src/infrastructure/persistence/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowguard_user -d flowguard_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  oee-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: oee
+      POSTGRES_PASSWORD: ${OEE_DB_PASSWORD:?Run the local launcher}
+      POSTGRES_DB: oee_sentinel
+    volumes: [oee_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oee -d oee_sentinel"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  bridge-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bridge
+      POSTGRES_PASSWORD: ${BRIDGE_DB_PASSWORD:?Run the local launcher}
+      POSTGRES_DB: bridge
+    volumes: [bridge_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bridge -d bridge"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    build: .
+    image: flowguard-factory-bridge:local
+    command: ["node", "dist/adapters/migrate.js"]
+    environment:
+      DATABASE_URL: postgresql://bridge:${BRIDGE_DB_PASSWORD}@bridge-db:5432/bridge
+    depends_on:
+      bridge-db: { condition: service_healthy }
+  bridge:
+    build: .
+    image: flowguard-factory-bridge:local
+    restart: unless-stopped
+    ports: ["127.0.0.1:3060:3060"]
+    environment:
+      NODE_ENV: development
+      FACTORY_LOCAL: "true"
+      PORT: 3060
+      DATABASE_URL: postgresql://bridge:${BRIDGE_DB_PASSWORD}@bridge-db:5432/bridge
+      OEE_BASE_URL: http://127.0.0.1:8080
+      OEE_EMAIL: ${OEE_EMAIL}
+      OEE_PASSWORD: ${OEE_PASSWORD}
+      FLOWGUARD_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET}
+      OPERATIONS_KEY: ${BRIDGE_OPERATIONS_KEY}
+      MAPPINGS_FILE: /app/config/local-factory-mappings.json
+      RUL_PROFILES_JSON: ${RUL_PROFILES_JSON:-}
+      PORTAL_ORIGIN: http://localhost:3060
+      FLOWGUARD_BASE_URL: http://127.0.0.1:3050
+      FLOWGUARD_EMAIL: bob.johnson@flowguard.industrial
+      FLOWGUARD_PASSWORD: "FlowGuard#2026!"
+    volumes:
+      - ./config/local-factory-mappings.json:/app/config/local-factory-mappings.json:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  flowguard:
+    build: ../flow-guard-engine/backend
+    network_mode: service:bridge
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3050
+      DB_HOST: flow-db
+      DB_PORT: 5432
+      DB_USER: flowguard_user
+      DB_PASSWORD: ${FLOW_DB_PASSWORD}
+      DB_NAME: flowguard_db
+      JWT_SECRET: ${FLOWGUARD_JWT_SECRET}
+      WEBHOOK_URL: http://127.0.0.1:3060/api/v1/events/flowguard
+      WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET}
+    depends_on:
+      bridge: { condition: service_started }
+      flow-db: { condition: service_healthy }
+  oee:
+    build: ../oee-sentinel
+    network_mode: service:bridge
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://127.0.0.1:8080
+      ConnectionStrings__DefaultConnection: Host=oee-db;Port=5432;Database=oee_sentinel;Username=oee;Password=${OEE_DB_PASSWORD}
+      Auth__SigningKey: ${OEE_SIGNING_KEY}
+      Bootstrap__Email: ${OEE_EMAIL}
+      Bootstrap__Password: ${OEE_PASSWORD}
+      SeedData__Enabled: "true"
+      QuestPDF__License: Community
+    depends_on:
+      bridge: { condition: service_started }
+      oee-db: { condition: service_healthy }
+volumes:
+  flow_data:
+  oee_data:
+  bridge_data:
