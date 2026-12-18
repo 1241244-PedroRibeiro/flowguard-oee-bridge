@@ -8,3 +8,6 @@ coverage/
 *.log
 config/mappings.*.json
 !config/mappings.example.json
+deployments/private/
+.local-factory/
+release-local/
