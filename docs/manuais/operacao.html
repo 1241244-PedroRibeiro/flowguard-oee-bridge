@@ -1,0 +1,205 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manual de operação · FlowGuard e OEE-Sentinel</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#183248;font:17px/1.6 'Segoe UI',sans-serif}main{max-width:1080px;padding:4vw;margin-left:300px}nav{background:#102437;color:#ecffff;position:fixed;inset:0 auto 0 0;width:300px;overflow:auto;padding:28px 20px}nav b{color:#61dfc3;letter-spacing:2px;font-size:12px}nav a{display:block;color:inherit;text-decoration:none;padding:6px;border-radius:6px;font-size:15px;font-weight:600}nav a:hover,nav a:focus{background:#275365}nav ul{padding:0;list-style:none}nav ul ul{padding-left:12px;margin:3px 0 16px}nav ul ul a{color:#c3d7e2;font-weight:400;font-size:14px}article{background:white;border:1px solid #d5e0e6;border-radius:16px;padding:clamp(18px,4vw,48px);margin:25px 0}header{color:#007067;font-weight:700}h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(28px,4vw,42px);margin:0 0 20px}h2{font-size:24px;color:#006961;margin-top:38px}li{margin:6px 0}blockquote{margin:20px 0;padding:4px 20px;background:#e6f7f3;border-left:5px solid #00867e}table{width:100%;font-size:15px;border-collapse:collapse;line-height:1.5}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #d5e0e6}th{background:#193d55;color:white}tr:nth-child(even){background:#f3f8fa}td:first-child{font-weight:600}pre{background:#132d41;color:white;padding:18px;border-radius:10px;white-space:pre-wrap;font-size:14px}main{overflow-wrap:anywhere}pre{word-break:break-all}a{color:#006961}
+@media(max-width:900px){nav{position:static;width:auto;max-height:36vh}main{margin:0;padding:14px}table{display:block;overflow:auto}td{min-width:135px}}
+@media print{nav,header{display:none}main,article{margin:0;padding:0;border:0;max-width:none}body,table{font-size:10pt;background:white}article+article{break-before:page}tr,blockquote,pre{break-inside:avoid}h1,h2{break-after:avoid}th,pre{color:black;background:#eee}@page{margin:17mm}}
+</style><body><nav id="indice"><b>FLOWGUARD / OEE-SENTINEL</b><p>Manual de operação</p><ul><li><a href="#começar-o-turno">Começar o turno</a><ul><li><a href="#ronda-de-abertura-em-cinco-passos">Ronda de abertura em cinco passos</a></li><li><a href="#onde-encontrar-cada-resposta">Onde encontrar cada resposta</a></li></ul></li><li><a href="#tratar-uma-ocorrência">Tratar uma ocorrência</a><ul><li><a href="#do-aviso-ao-fecho">Do aviso ao fecho</a></li><li><a href="#o-que-significa-uma-correlação">O que significa uma correlação</a></li><li><a href="#passagem-de-turno">Passagem de turno</a></li></ul></li><li><a href="#interpretar-os-gráficos-e-o-oee">Interpretar os gráficos e o OEE</a><ul><li><a href="#ler-uma-tendência">Ler uma tendência</a></li><li><a href="#reproduzir-o-cálculo-do-turno">Reproduzir o cálculo do turno</a></li><li><a href="#alimentar-o-oee">Alimentar o OEE</a></li></ul></li><li><a href="#vida-útil-restante">Vida útil restante</a><ul><li><a href="#exemplo-explicado">Exemplo explicado</a></li></ul></li></ul></nav><main><header>Manual de operação · 18 dez 2026</header><article><h1 id="começar-o-turno">Começar o turno</h1>
+<p><strong>Para operadores e chefes de turno</strong> · Edição de 18 de dezembro de 2026</p>
+<p>Abra o endereço HTTPS fornecido pela fábrica e escolha <strong>Entrar no portal</strong> com a sua conta OEE-Sentinel. Num posto instalado, guarde o endereço nos favoritos. O responsável técnico mantém os serviços em funcionamento. Os operadores podem fechar o navegador sem parar a recolha.</p>
+<blockquote>
+<p><strong>Antes de confiar nos valores</strong><br />
+Confirme o nome da máquina, a linha e a hora da última leitura. A hora de atualização do ecrã indica quando o portal fez a consulta. Um sensor pode estar há horas sem transmitir. Se aparecer “dados de exemplo” ou “dados simulados”, está num ambiente de ensaio.</p>
+</blockquote>
+<h2 id="ronda-de-abertura-em-cinco-passos">Ronda de abertura em cinco passos</h2>
+<ol type="1">
+<li><strong>Visão geral.</strong> Verifique se aparece algum aviso de indisponibilidade. Se o FlowGuard estiver inacessível, trate a condição das linhas como desconhecida. Um traço significa informação em falta.</li>
+<li><strong>Máquinas.</strong> Pesquise pelo código da chapa da máquina. Confira o nome com o plano do turno. Se faltar uma máquina, peça ao responsável que confirme a atribuição da sua conta OEE e o mapeamento da linha.</li>
+<li><strong>FlowGuard.</strong> Escolha a linha e o sensor. Confira a unidade, a data e o estado ativo. Se existirem várias linhas para uma máquina, inspecione cada uma no seletor. O cartão da máquina apresenta a primeira linha correspondente.</li>
+<li><strong>Alertas.</strong> Filtre por gravidade e leia a descrição e o estado. Perante risco imediato siga o procedimento de segurança da fábrica. O portal não aciona a paragem de emergência.</li>
+<li><strong>OEE e turnos.</strong> Escolha a máquina e confirme início e fim. O turno mais recente pode ser diferente do turno em curso. A ausência de registos pode significar que o ficheiro ainda não foi importado.</li>
+</ol>
+<h2 id="onde-encontrar-cada-resposta">Onde encontrar cada resposta</h2>
+<table>
+<thead>
+<tr>
+<th>Pergunta</th>
+<th>Ecrã</th>
+<th>O que confirmar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Há uma linha em falha?</td>
+<td>Visão geral</td>
+<td>Estado reportado pelo FlowGuard e hora da leitura</td>
+</tr>
+<tr>
+<td>Que sensor originou o aviso?</td>
+<td>FlowGuard</td>
+<td>Linha, número de série e histórico. Se a descrição for ambígua, peça o ID ao suporte.</td>
+</tr>
+<tr>
+<td>A manutenção já viu o aviso?</td>
+<td>Alertas</td>
+<td>Estado reconhecido e registo da intervenção</td>
+</tr>
+<tr>
+<td>O turno perdeu rendimento?</td>
+<td>OEE e turnos</td>
+<td>Disponibilidade, desempenho e qualidade do período</td>
+</tr>
+<tr>
+<td>O alerta ocorreu durante o turno?</td>
+<td>Correlações</td>
+<td>Máquina, instante, início do turno e estado</td>
+</tr>
+<tr>
+<td>Há uma previsão utilizável?</td>
+<td>FlowGuard</td>
+<td>Componente, unidade, histórico e critério de fim de vida</td>
+</tr>
+</tbody>
+</table>
+<p>A atualização automática ocorre a cada 30 segundos com a página visível, fora de formulários e diálogos. Use <strong>Atualizar</strong> após uma intervenção. As tabelas usam UTC. Registe também a hora local e o respetivo desfasamento na passagem de turno. A sessão do portal dura 15 minutos desde a entrada. Guarde as notas de trabalho no sistema aprovado pela fábrica.</p>
+</article><article><h1 id="tratar-uma-ocorrência">Tratar uma ocorrência</h1>
+<h2 id="do-aviso-ao-fecho">Do aviso ao fecho</h2>
+<p><strong>Exemplo de formação.</strong> Às 09h12 UTC surge um aviso de vibração. A máquina continua a produzir. O operador verifica a leitura e comunica à manutenção. O responsável compara a evolução com a carga da máquina e regista o resultado da inspeção.</p>
+<ol type="1">
+<li>Abra <strong>Alertas</strong>, identifique máquina, hora e descrição e escolha <strong>Reconhecer</strong>. Esta ação altera o registo no FlowGuard.</li>
+<li>Introduza as credenciais pessoais do FlowGuard. A conta usada para entrar no portal pertence ao OEE. A conta técnica de consulta está excluída destas ações.</li>
+<li>Escreva uma nota de 3 a 500 caracteres. Exemplo — “09h16 UTC, equipa B avisada, pedido OT-241 aberto, aguarda inspeção.” Confirme e verifique se passou a <strong>Reconhecido</strong>.</li>
+<li>O engenheiro ou administrador verifica a intervenção segundo o procedimento da fábrica. Com o alerta reconhecido, escolhe <strong>Resolver</strong>, confirma a sua identidade e verifica o novo estado.</li>
+<li>Volte a <strong>FlowGuard</strong> e confirme que existem novas leituras. Um alerta resolvido não garante a normalização do sensor. Se o sinal persistir, comunique a recorrência.</li>
+</ol>
+<p>Se a confirmação falhar, atualize primeiro. Outra pessoa pode já ter tratado o alerta. Confirme a conta, o perfil e a ligação. Se o alerta deixou de aparecer, peça a consulta do histórico na origem. O portal apresenta apenas os 100 alertas recentes da instalação, filtrados pelas linhas autorizadas. A contagem de críticos inclui os reconhecidos ainda por resolver nesse conjunto.</p>
+<h2 id="o-que-significa-uma-correlação">O que significa uma correlação</h2>
+<p>O FlowGuard regista a ocorrência. O Bridge verifica a linha associada, procura o turno no OEE e guarda uma cópia dos indicadores encontrados. O resultado responde a “quando aconteceu?”. Para determinar a causa de uma quebra de produção, compare o registo de paragens, as leituras e a inspeção técnica.</p>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Leitura prática</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pendente</td>
+<td>Alerta recebido</td>
+<td>Aguardar atualização</td>
+</tr>
+<tr>
+<td>Em processamento</td>
+<td>Consulta em curso</td>
+<td>Evitar ações repetidas</td>
+</tr>
+<tr>
+<td>A aguardar nova tentativa</td>
+<td>Falta o turno ou houve uma falha temporária</td>
+<td>Confirmar importação e comunicar atraso persistente</td>
+</tr>
+<tr>
+<td>Correlacionado</td>
+<td>Foi encontrado um turno compatível</td>
+<td>Conferir máquina e período</td>
+</tr>
+<tr>
+<td>Bloqueado</td>
+<td>É necessária análise técnica</td>
+<td>Comunicar máquina, hora e mensagem ao suporte</td>
+</tr>
+</tbody>
+</table>
+<p>Um alerta às 16h00 pertence ao turno que começa às 16h00 quando o turno anterior termina nessa hora. Se dois turnos abrangerem o mesmo instante, o Bridge bloqueia a associação. O painel mostra os últimos 100 eventos da instalação após filtragem. Uma linha sem mapeamento pode ficar invisível ao operador. O suporte consegue consultar a fila completa.</p>
+<h2 id="passagem-de-turno">Passagem de turno</h2>
+<p>Registe data e turno, máquina e linha, sensor e unidade, hora UTC da última leitura, estado do alerta, ordem de trabalho, ação pendente, responsável e prazo de revisão. Indique se faltam ficheiros OEE ou se uma fonte esteve indisponível. Confirme quem assume a ocorrência. Termine a sessão no posto partilhado.</p>
+</article><article><h1 id="interpretar-os-gráficos-e-o-oee">Interpretar os gráficos e o OEE</h1>
+<h2 id="ler-uma-tendência">Ler uma tendência</h2>
+<p>Em <strong>FlowGuard</strong>, selecione um sensor e percorra o gráfico com o ponteiro ou abra <strong>Consultar leituras</strong>. Compare o valor bruto, a média móvel e a mediana. A média resume a janela recente. A mediana ajuda a identificar valores isolados. Para vibração e contagem ótica, o motor pode filtrar desvios isolados antes do cálculo.</p>
+<p>As linhas de aviso e crítico representam os limites atuais. Alterações anteriores de configuração podem explicar diferenças com alertas históricos. Os pontos estão espaçados por ordem de amostra. Consulte os horários para perceber se decorreram segundos ou horas. Uma única leitura produz um ponto. A vista abrange até 100 leituras por sensor.</p>
+<p><strong>Exemplo.</strong> Com limites fictícios de 4,5 e 7,1 mm/s, uma média de 5,0 mm/s situa-se na faixa de aviso. Uma leitura bruta de 7,3 mm/s pode coexistir com essa média. A classificação considera a média processada. Use os limites aprovados para o equipamento instalado.</p>
+<h2 id="reproduzir-o-cálculo-do-turno">Reproduzir o cálculo do turno</h2>
+<p>Considere 480 minutos planeados, 60 minutos de paragem, 900 peças produzidas, 882 aprovadas e ciclo ideal de 25 segundos por peça. O tempo em operação é de 420 minutos, ou 25 200 segundos.</p>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Cálculo do exemplo</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disponibilidade</td>
+<td>420 ÷ 480</td>
+<td>87,5%</td>
+</tr>
+<tr>
+<td>Desempenho</td>
+<td>900 × 25 ÷ 25 200</td>
+<td>89,29%</td>
+</tr>
+<tr>
+<td>Qualidade</td>
+<td>882 ÷ 900</td>
+<td>98%</td>
+</tr>
+<tr>
+<td>OEE</td>
+<td>Produto dos três fatores sem arredondamento</td>
+<td>76,56%</td>
+</tr>
+</tbody>
+</table>
+<p>Se cair a disponibilidade, procure paragens. Se cair o desempenho, confira a velocidade e o ciclo ideal configurado. Se cair a qualidade, consulte rejeições. O OEE limita o desempenho a 100% e usa qualidade neutra de 100% quando não há peças. Verifique sempre o volume produzido. O gráfico compara turnos recentes da máquina escolhida, numa consulta de sete dias anteriores até um dia à frente.</p>
+<h2 id="alimentar-o-oee">Alimentar o OEE</h2>
+<p>A equipa autorizada utiliza a interface própria do OEE-Sentinel para importar o ficheiro ou configura a pasta de recolha. O portal do Bridge consulta resultados. Escolha máquina e janela UTC, confirme o ciclo e o tempo planeado, envie o CSV e verifique as linhas aceites e rejeitadas. Exemplo mínimo de formação:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode csv"><code class="sourceCode csv"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>timestamp,machine_code<span class="va">,</span>quantity<span class="st">,</span>error_code</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>2026-12-18T08:00:00Z,MAQ-01<span class="va">,</span>10<span class="st">,</span>ERR_OK</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>2026-12-18T08:05:00Z,MAQ-01<span class="va">,</span>0<span class="st">,</span>UNPLANNED_MECHANICAL</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>2026-12-18T08:10:00Z,MAQ-01<span class="va">,</span>8<span class="st">,</span>ERR_OK</span></code></pre></div>
+<p>Use registos ordenados, da mesma máquina e dentro da janela. Confirme que cada motivo existe e está ativo. QUALITY_SCRAP identifica rejeições. Se a janela já existir, investigue o turno original antes de corrigir. Após uma substituição, peça ao suporte que atualize as correlações afetadas.</p>
+</article><article><h1 id="vida-útil-restante">Vida útil restante</h1>
+<p><strong>O valor indica quanto tempo falta para um sinal atingir um limite técnico, se a tendência atual se mantiver.</strong> Aplica-se ao componente selecionado. Uma máquina pode ter outros modos de avaria sem sensor. A estimativa não garante operação segura até à hora prevista.</p>
+<h2 id="exemplo-explicado">Exemplo explicado</h2>
+<p>Imagine um rolamento com limite de fim de vida definido em ensaio de 10 mm/s. A última leitura é 8 mm/s. O sinal cresce 0,1 mm/s por hora. Faltam 2 mm/s, o que corresponde a 20 horas desde a leitura. Se passou uma hora desde essa leitura, a projeção restante é 19 horas, desde que os critérios de validade permitam apresentar o resultado.</p>
+<p>O painel mostra amostras, duração do histórico, tendência por hora e R². Um R² próximo de 1 significa que uma reta descreve bem os dados observados. Não equivale à probabilidade de avaria. Alterações de carga, regime, sensor ou manutenção podem invalidar a projeção.</p>
+<table>
+<thead>
+<tr>
+<th>Mensagem ou situação</th>
+<th>Próximo passo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Falta o critério</td>
+<td>Pedir à engenharia um perfil validado para o sensor</td>
+</tr>
+<tr>
+<td>Histórico insuficiente</td>
+<td>Confirmar periodicidade, lacunas e tempo desde a intervenção</td>
+</tr>
+<tr>
+<td>Sensor inativo ou leitura antiga</td>
+<td>Verificar recolha, sincronização horária e conectividade</td>
+</tr>
+<tr>
+<td>Dados inválidos</td>
+<td>Conferir unidade, valores e relógio na origem</td>
+</tr>
+<tr>
+<td>Tendência instável</td>
+<td>Avaliar mudanças de regime e picos anteriores</td>
+</tr>
+<tr>
+<td>Horizonte ultrapassado</td>
+<td>Aguardar novas amostras e manter o plano preventivo</td>
+</tr>
+<tr>
+<td>Limite atingido</td>
+<td>Aplicar o procedimento de manutenção e segurança definido para o equipamento</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Para comunicar ao suporte</strong>, envie por canal autorizado o código da máquina, número de série, instante UTC, unidade, valor e mensagem do painel. Exclua palavras-passe, chaves e dados pessoais desnecessários.</p>
+</article><a href="#indice">Voltar ao índice</a></main></body></html>
