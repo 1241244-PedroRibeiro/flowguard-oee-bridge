@@ -4,17 +4,23 @@ import { InboxStore } from '../application/ports';
 import { isUuid, parseAlert } from '../domain/events';
 import { secureEqual, verifySignature } from '../domain/security';
 import { formatMetrics } from '../domain/metrics';
+import { Router } from 'express';
 
 interface Dependencies {
   ingestion: IngestionService;
   store: Pick<InboxStore, 'healthy' | 'list' | 'get' | 'requeue' | 'metrics'>;
   webhookSecret: string;
   operationsKey: string;
+  portal?: Router;
 }
 
 export function createApp(deps: Dependencies) {
   const app = express();
   app.disable('x-powered-by');
+  if (deps.portal) {
+    app.get('/', (_req, res) => { res.redirect('/portal/'); });
+    app.use('/portal', deps.portal);
+  }
   app.get('/health', (_req, res) => { res.json({ status: 'ok' }); });
   app.get('/ready', async (_req, res) => {
     const ready = await deps.store.healthy();
