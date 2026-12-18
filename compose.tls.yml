@@ -1,0 +1,21 @@
+services:
+  ingress:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      BRIDGE_DOMAIN: ${BRIDGE_DOMAIN:?Set the public bridge domain}
+      OPS_ALLOWED_CIDRS: ${OPS_ALLOWED_CIDRS:?Set operations source CIDRs}
+      FLOWGUARD_ALLOWED_CIDRS: ${FLOWGUARD_ALLOWED_CIDRS:?Set FlowGuard source CIDRs}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deployments/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      bridge: { condition: service_healthy }
+
+volumes:
+  caddy_data:
+  caddy_config:

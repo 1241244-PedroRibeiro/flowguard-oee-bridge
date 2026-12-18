@@ -1,0 +1,25 @@
+{$BRIDGE_DOMAIN} {
+  @webhook {
+    method POST
+    path /api/v1/events/flowguard
+    remote_ip {$FLOWGUARD_ALLOWED_CIDRS}
+  }
+  @operations {
+    path /api/v1/events /api/v1/events/* /metrics /ready / /portal /portal/*
+    remote_ip {$OPS_ALLOWED_CIDRS}
+  }
+  route {
+    handle @webhook {
+      reverse_proxy bridge:3060
+    }
+    handle @operations {
+      reverse_proxy bridge:3060
+    }
+    handle /health {
+      reverse_proxy bridge:3060
+    }
+    handle {
+      respond 404
+    }
+  }
+}
